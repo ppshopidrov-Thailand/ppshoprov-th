@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PP SHOP — Garena Rov ID คัดเกรดคุณภาพ 100%</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://api.jsonbin.io" crossorigin />
+  <link rel="preconnect" href="https://i.postimg.cc" crossorigin />
+  <link rel="preconnect" href="https://s1.imgbb.ws" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050508;
+      --panel: #0c0c12;
+      --card: #101017;
+      --border: #28151c;
+      --red-dark: #7a0916;
+      --red: #c81025;
+      --red-glow: #ff1e38;
+      --blue: #009dff;
+      --blue-glow: #38b6ff;
+      --line: #06c755;
+      --line-dark: #048a3b;
+      --line-glow: #29e876;
+      --text: #f4f6fa;
+      --muted: #9aa3b2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background:
+        radial-gradient(circle at 85% 8%, rgba(0, 157, 255, 0.14), transparent 36%),
+        radial-gradient(circle at 12% 18%, rgba(200, 16, 37, 0.22), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      padding-bottom: calc(192px + env(safe-area-inset-bottom));
+    }
+    a { color: inherit; text-decoration: none; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 7px 9px; background: rgba(5, 5, 8, 0.96);
+      border-bottom: 1px solid #35141e; backdrop-filter: blur(8px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+    }
+    .brand { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+    .logo-chase {
+      position: relative; width: 42px; height: 42px; border-radius: 999px;
+      padding: 2px; flex-shrink: 0; overflow: hidden; background: #090c14;
+      box-shadow: 0 0 12px rgba(0, 157, 255, 0.4), 0 0 14px rgba(255, 30, 56, 0.35);
+    }
+    .logo-chase::before {
+      content: ""; position: absolute; inset: -60%;
+      background: conic-gradient(from 0deg, transparent 0deg, var(--blue-glow) 45deg, #ffffff 72deg, var(--red-glow) 130deg, transparent 190deg, var(--blue-glow) 265deg, var(--red-glow) 330deg, transparent 360deg);
+      animation: borderChase 2.4s linear infinite;
+      will-change: transform;
+    }
+    .logo {
+      position: relative; z-index: 1; width: 100%; height: 100%; border-radius: 999px;
+      background: linear-gradient(135deg, var(--red-glow), var(--red-dark)); color: #fff; display: grid; place-items: center; font-weight: 900; overflow: hidden;
+    }
+    .logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .logo.img-error img { display: none; }
+    .logo:not(.img-error) .logo-text { display: none; }
+
+    .brand-name-chase {
+      position: relative;
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 11px;
+      overflow: hidden;
+      background: #18050a;
+      flex-shrink: 0;
+      box-shadow: 0 0 12px rgba(255, 30, 56, 0.45);
+    }
+    .brand-name-chase::before {
+      content: "";
+      position: absolute;
+      inset: -200%;
+      background: conic-gradient(
+        from 0deg,
+        var(--red-glow) 0deg,
+        #ffffff 42deg,
+        var(--red-glow) 105deg,
+        transparent 165deg,
+        var(--blue-glow) 245deg,
+        var(--red-glow) 315deg,
+        transparent 360deg
+      );
+      animation: borderChase 2.2s linear infinite;
+      will-change: transform;
+    }
+    .brand-name {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #2a060c, #0d070b);
+      font-family: 'Kanit', system-ui, sans-serif;
+      font-style: italic;
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: 0.6px;
+      color: #ffffff;
+      -webkit-text-stroke: 1px #ff1e38;
+      paint-order: stroke fill;
+      text-shadow: 0 0 8px rgba(255, 30, 56, 0.9), 0 1px 2px rgba(0, 0, 0, 0.95);
+      white-space: nowrap;
+    }
+
+    @keyframes borderChase { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    .top-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .line-chase-pill { position: relative; display: inline-flex; padding: 2px; border-radius: 999px; overflow: hidden; background: #042111; flex-shrink: 0; }
+    .line-chase-pill::before {
+      content: ""; position: absolute; inset: -180%;
+      background: conic-gradient(from 0deg, var(--line-glow) 0deg, #b8ffd4 48deg, #00ff88 125deg, transparent 185deg, var(--line-glow) 255deg, #ffffff 305deg, transparent 360deg);
+      animation: borderChase 2.1s linear infinite;
+      will-change: transform;
+    }
+    .btn-line-top { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 4px; background: linear-gradient(135deg, var(--line), var(--line-dark)); color: #fff; font-weight: 900; padding: 6px 9px; border-radius: 999px; font-size: 11.5px; white-space: nowrap; }
+    .red-chase-pill { position: relative; display: inline-flex; padding: 2px; border-radius: 999px; overflow: hidden; background: #170509; flex-shrink: 0; }
+    .red-chase-pill::before {
+      content: ""; position: absolute; inset: -180%;
+      background: conic-gradient(from 0deg, var(--red-glow) 0deg, #ff9aa6 46deg, var(--blue-glow) 128deg, transparent 185deg, var(--red-glow) 255deg, #ffffff 305deg, transparent 360deg);
+      animation: borderChase 2.2s linear infinite;
+      will-change: transform;
+    }
+    .btn-contact { position: relative; z-index: 1; display: inline-flex; align-items: center; background: linear-gradient(135deg, var(--red), var(--red-dark)); color: #fff; font-weight: 800; padding: 6px 9px; border-radius: 999px; font-size: 11.5px; white-space: nowrap; }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 14px 12px 44px; }
+    .promo-banner {
+      position: relative; aspect-ratio: 16 / 9; min-height: 176px; border-radius: 18px; overflow: hidden;
+      border: 1.5px solid var(--blue-glow); background: #09090e; margin-bottom: 12px; pointer-events: none;
+    }
+    .promo-banner .bg-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 28%; z-index: 1; pointer-events: none; }
+    .promo-banner::after { content: ""; position: absolute; inset: 0; z-index: 2; background: linear-gradient(180deg, rgba(5, 5, 8, 0.42) 0%, rgba(5, 5, 8, 0.08) 42%, rgba(5, 5, 8, 0.82) 100%); }
+    .promo-inner { position: relative; z-index: 3; height: 100%; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; }
+    .promo-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .promo-top-tag { background: rgba(5, 16, 30, 0.78); border: 1px solid var(--blue-glow); color: var(--blue-glow); font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
+    .video-status { background: rgba(5, 5, 8, 0.78); border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+    .promo-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+    .promo-pill-red { background: rgba(122, 9, 22, 0.88); border: 1px solid var(--red-glow); color: #fff; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
+    .promo-pill-blue { background: rgba(5, 18, 36, 0.84); border: 1px solid var(--blue); color: var(--blue-glow); font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
+
+    .tier-strip { position: relative; overflow: hidden; margin-bottom: 12px; padding: 1px 0; }
+    .tier-track { display: flex; gap: 48px; padding-right: 48px; width: max-content; animation: marqueeLeft 26s linear infinite; }
+    .tier-track span { flex-shrink: 0; background: linear-gradient(90deg, #6b0612, #4d040c); border: 1px solid rgba(255, 255, 255, 0.85); color: #fff; font-size: 11px; font-weight: 900; padding: 3px 12px; border-radius: 6px; white-space: nowrap; }
+    @keyframes marqueeLeft { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+    .breadcrumb { color: var(--muted); font-size: 12.5px; margin-bottom: 6px; }
+
+    .hero-header-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .hero-text-col { flex: 1; min-width: 0; }
+    .hero-title { display: flex; align-items: center; gap: 8px; font-size: clamp(17.5px, 4.8vw, 22px); font-weight: 800; line-height: 1.22; flex-wrap: wrap; }
+    .hero-title-signature { font-family: 'Kanit', system-ui, sans-serif; font-style: italic; font-weight: 800; background: linear-gradient(95deg, #fff6c2 0%, #ffd447 36%, #69d2ff 74%, #ff7a8a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .subtitle { font-family: 'Kanit', system-ui, sans-serif; font-style: italic; font-weight: 700; font-size: clamp(12.5px, 3.4vw, 14px); line-height: 1.35; margin: 6px 0 0; background: linear-gradient(90deg, #9be0ff 0%, #fff0a8 52%, #ff8a9b 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+    .hero-side-art {
+      position: relative;
+      flex-shrink: 0;
+      width: 86px;
+      height: 86px;
+      pointer-events: none;
+      display: grid;
+      place-items: center;
+    }
+    .hero-side-art::before {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border-radius: 22px;
+      padding: 2px;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        rgba(56, 182, 255, 0.95) 38deg,
+        #ffffff 54deg,
+        rgba(255, 30, 56, 0.95) 115deg,
+        transparent 175deg,
+        rgba(255, 212, 71, 0.85) 245deg,
+        transparent 310deg,
+        rgba(56, 182, 255, 0.95) 360deg
+      );
+      -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: logoRimChase 3.2s linear infinite;
+      filter: drop-shadow(0 0 5px rgba(56, 182, 255, 0.55));
+      z-index: 2;
+    }
+    .hero-side-art img {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 0 6px rgba(255, 30, 56, 0.35));
+    }
+    @keyframes logoRimChase {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .search { width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid #351822; background: var(--panel); color: var(--text); font-size: 14.5px; margin-bottom: 12px; outline: none; }
+    .tabs { display: flex; gap: 7px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px 0 6px; margin-bottom: 18px; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-chase { position: relative; flex-shrink: 0; display: inline-flex; padding: 1.5px; border-radius: 10.5px; overflow: hidden; background: #0d0e16; }
+    .tab-chase::before { content: ""; position: absolute; inset: -220%; background: conic-gradient(from 0deg, rgba(255, 30, 56, 0.85) 0deg, transparent 65deg, rgba(56, 182, 255, 0.9) 175deg, transparent 245deg, rgba(255, 30, 56, 0.85) 360deg); animation: tabRedBlueChase 4.8s linear infinite; opacity: 0.72; pointer-events: none; will-change: transform; }
+    .tab-chase.active::before { opacity: 1; }
+    @keyframes tabRedBlueChase { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .tab { position: relative; z-index: 1; flex-shrink: 0; padding: 6px 11px; border-radius: 9px; border: none; background: var(--panel); color: var(--text); font-weight: 700; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+    .tab.active { background: linear-gradient(135deg, var(--red), var(--red-dark)); color: #fff; }
+
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
+    .card-chase {
+      position: relative; border-radius: 16px; padding: 2px;
+      overflow: visible; background: #18060b;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65), 0 0 14px rgba(255, 30, 56, 0.34);
+      content-visibility: auto;
+      contain-intrinsic-size: 320px;
+    }
+    .card-chase-bg {
+      position: absolute; inset: 0; border-radius: 16px; overflow: hidden; pointer-events: none; z-index: 0;
+    }
+    .card-chase-bg::before {
+      content: ""; position: absolute; inset: -140%;
+      background: conic-gradient(from 0deg, rgba(255, 30, 56, 0.92) 0deg, rgba(255, 145, 160, 0.72) 38deg, rgba(200, 16, 37, 0.22) 85deg, transparent 130deg, rgba(255, 30, 56, 0.78) 215deg, rgba(255, 120, 138, 0.48) 250deg, transparent 305deg, rgba(255, 30, 56, 0.92) 360deg);
+      animation: cardRedChase 5.5s linear infinite; pointer-events: none; will-change: transform;
+    }
+    @keyframes cardRedChase { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .card {
+      position: relative; z-index: 1; height: 100%;
+      background: linear-gradient(180deg, #14141d, #0b0b10);
+      border-radius: 14px; overflow: visible; display: flex; flex-direction: column;
+    }
+
+    .hot-badge-static {
+      position: absolute;
+      top: -15px; left: -15px; z-index: 24;
+      width: 74px; height: 58px;
+      pointer-events: none;
+      transform: rotate(-16deg) skewX(-6deg);
+      transform-origin: 20% 75%;
+    }
+    .hot-badge-static img {
+      width: 100%; height: 100%; object-fit: contain; display: block;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.9));
+    }
+
+    .img-wrap { position: relative; aspect-ratio: 4 / 3; border-radius: 14px 14px 0 0; overflow: hidden; cursor: zoom-in; background: #07070b; border-bottom: 1px solid #2a141d; }
+    .img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card.is-sold .img-wrap img { filter: brightness(0.52) saturate(0.6); }
+
+    .sold-out-stamp {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%) rotate(-12deg);
+      z-index: 8;
+      padding: 6px 14px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #ff1e38, #990819);
+      border: 2.5px solid #ffffff;
+      color: #ffffff;
+      font-family: 'Kanit', system-ui, sans-serif;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.95);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.9), 0 0 0 1.5px rgba(255, 30, 56, 0.75);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .tag-right { position: absolute; top: 8px; right: 8px; z-index: 4; background: rgba(200, 16, 37, 0.92); color: #fff; font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px; pointer-events: none; }
+    .tag-right.sold { background: #c81025; border: 1.5px solid #ffffff; color: #ffffff; }
+    .fav-btn { position: absolute; right: 8px; bottom: 8px; z-index: 5; width: 30px; height: 30px; border-radius: 999px; border: 1px solid var(--blue); background: rgba(5, 5, 8, 0.88); color: var(--text); cursor: pointer; font-size: 13.5px; }
+    .fav-btn.active { color: #fff; border-color: var(--red-glow); background: var(--red); }
+
+    .body { padding: 10px; display: flex; flex-direction: column; gap: 5px; flex: 1; border-radius: 0 0 14px 14px; }
+    .top-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .cat-chip { display: inline-block; padding: 2px 7px; border-radius: 6px; background: #1b1c26; border: 1px solid #2e3040; color: #cfd6e4; font-size: 10.5px; font-weight: 800; }
+    .price { color: var(--red-glow); font-weight: 900; font-size: 17.5px; line-height: 1.1; }
+    .old-price { color: var(--muted); text-decoration: line-through; font-size: 11px; }
+    .title { font-weight: 800; font-size: 13px; line-height: 1.3; color: var(--text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .sec-badge { display: inline-flex; align-items: center; gap: 3px; width: fit-content; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: rgba(0, 157, 255, 0.14); border: 1px solid var(--blue); color: #9be0ff; }
+    .foot-row { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 11px; margin-top: 2px; gap: 6px; }
+
+    .sold-out-text {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: #9e091b;
+      border: 1.5px solid #ffffff;
+      color: #ff2a42;
+      font-family: 'Kanit', system-ui, sans-serif;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      -webkit-text-stroke: 0.55px #ffffff;
+      paint-order: stroke fill;
+      text-shadow: 0 0 1px #ffffff, 0 1px 3px rgba(0, 0, 0, 0.9);
+      white-space: nowrap;
+    }
+
+    .card-actions { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .card-btn-chase { position: relative; display: flex; padding: 1.5px; border-radius: 10px; overflow: hidden; }
+    .card-btn-chase.line { background: #042111; }
+    .card-btn-chase.line::before { content: ""; position: absolute; inset: -180%; background: conic-gradient(from 0deg, var(--line-glow) 0deg, #b8ffd4 50deg, #00ff88 130deg, transparent 190deg, var(--line-glow) 260deg, #ffffff 310deg, transparent 360deg); animation: borderChase 2.2s linear infinite; }
+    .card-btn-chase.page { background: #170509; }
+    .card-btn-chase.page::before { content: ""; position: absolute; inset: -180%; background: conic-gradient(from 0deg, var(--red-glow) 0deg, #ff9aa6 46deg, var(--blue-glow) 128deg, transparent 185deg, var(--red-glow) 255deg, #ffffff 305deg, transparent 360deg); animation: borderChase 2.3s linear infinite; }
+    .buy-btn { position: relative; z-index: 1; width: 100%; padding: 7px 4px; border: none; border-radius: 8.5px; background: linear-gradient(135deg, var(--red-glow), var(--red-dark)); color: #fff; font-weight: 900; font-size: 11.5px; cursor: pointer; }
+    .line-btn { position: relative; z-index: 1; width: 100%; padding: 7px 4px; border: none; border-radius: 8.5px; background: linear-gradient(135deg, var(--line), var(--line-dark)); color: #fff; font-weight: 900; font-size: 11.5px; cursor: pointer; }
+
+    .status-msg { grid-column: 1 / -1; text-align: center; padding: 36px 16px; color: var(--muted); background: var(--panel); border: 1px solid #331722; border-radius: 14px; }
+    .bottom-bar-chase { position: fixed; left: 10px; bottom: calc(16px + env(safe-area-inset-bottom)); padding: 2px; border-radius: 999px; overflow: hidden; background: #14070b; z-index: 30; }
+    .bottom-bar-chase::before { content: ""; position: absolute; inset: -320%; background: conic-gradient(from 0deg, var(--red-glow) 0deg, #ff9aa6 45deg, var(--blue-glow) 130deg, transparent 190deg, var(--line-glow) 265deg, #ffffff 310deg, transparent 360deg); animation: borderChase 2.6s linear infinite; will-change: transform; }
+    .bottom-bar { position: relative; z-index: 1; display: flex; align-items: center; gap: 5px; background: rgba(10, 10, 15, 0.97); padding: 5px 9px; border-radius: 999px; }
+    .bottom-bar button, .bottom-bar a { background: transparent; border: none; color: var(--text); font-weight: 800; font-size: 12px; cursor: pointer; padding: 3px 6px; white-space: nowrap; }
+    .bottom-bar a.fb-link { color: var(--blue-glow); }
+    .bottom-bar a.line-link { position: relative; z-index: 1; background: linear-gradient(135deg, var(--line), var(--line-dark)); color: #fff; border-radius: 999px; padding: 3px 9px; }
+    .music-btn { position: fixed; right: 10px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 35; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--blue-glow); background: rgba(10, 12, 20, 0.96); color: #fff; font-weight: 800; font-size: 12px; cursor: pointer; }
+    .toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%) translateY(-10px); background: rgba(10, 12, 20, 0.96); color: #fff; border: 1px solid var(--blue-glow); border-radius: 999px; padding: 9px 16px; font-size: 13px; font-weight: 800; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 60; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .lightbox { position: fixed; inset: 0; z-index: 100; background: rgba(4, 4, 8, 0.96); display: none; flex-direction: column; justify-content: space-between; padding: 14px 12px calc(36px + env(safe-area-inset-bottom)); }
+    .lightbox.open { display: flex; }
+    .lb-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .lb-info { background: rgba(16, 16, 26, 0.9); border: 1px solid rgba(56, 182, 255, 0.45); border-radius: 12px; padding: 8px 12px; flex: 1; }
+    .lb-code { color: var(--blue-glow); font-weight: 900; font-size: 13.5px; }
+    .lb-title { color: #fff; font-weight: 800; font-size: 13px; }
+    .lb-close { width: 42px; height: 42px; border-radius: 999px; border: 1px solid var(--red-glow); background: rgba(122, 9, 22, 0.9); color: #fff; font-size: 20px; font-weight: 900; cursor: pointer; }
+    .lb-stage { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; margin: 10px 0; overflow: hidden; }
+    .lb-stage img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; }
+    .lb-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--blue-glow); background: rgba(8, 12, 22, 0.82); color: #fff; font-size: 20px; font-weight: 900; cursor: pointer; }
+    .lb-prev { left: 6px; }
+    .lb-next { right: 6px; }
+    .lb-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: rgba(15, 15, 24, 0.96); border: 1px solid #351822; border-radius: 14px; padding: 10px 12px; }
+    .lb-price { color: var(--red-glow); font-weight: 900; font-size: 18px; }
+    .lb-counter { color: var(--muted); font-size: 11px; font-weight: 700; }
+    .lb-actions { display: flex; gap: 6px; }
+    .lb-buy { padding: 10px 12px; border-radius: 11px; border: 1px solid var(--blue); background: linear-gradient(135deg, var(--red-glow), var(--red-dark)); color: #fff; font-weight: 900; font-size: 12.5px; cursor: pointer; }
+    .lb-line { padding: 10px 12px; border-radius: 11px; border: 1px solid #8cffb8; background: linear-gradient(135deg, var(--line), var(--line-dark)); color: #fff; font-weight: 900; font-size: 12.5px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-chase">
+        <div id="brandLogo" class="logo">
+          <img src="https://i.postimg.cc/DZNr49NW/IMG-0629.jpg" alt="PP SHOP Logo" onerror="this.parentElement.classList.add('img-error')" />
+          <span class="logo-text">PP</span>
+        </div>
+      </div>
+      <span class="brand-name-chase">
+        <span class="brand-name">PP SHOP</span>
+      </span>
+    </div>
+    <div class="top-actions">
+      <span class="line-chase-pill"><a class="btn-line-top" href="https://line.me/ti/p/FErG8nqNPz">💬 ทัก LINE</a></span>
+      <span class="red-chase-pill"><a class="btn-contact" href="https://www.facebook.com/share/1TiGML1DLf/?mibextid=wwXIfr" target="_blank" rel="noopener">ติดต่อเพจ</a></span>
+    </div>
+  </header>
+
+  <audio id="bgMusic" src="https://files.catbox.moe/o0gl8e.mov" loop preload="metadata"></audio>
+  <button id="musicBtn" class="music-btn" type="button">🔇 เปิดเพลง</button>
+  <div id="toast" class="toast">คัดลอกรหัสแล้ว</div>
+
+  <main class="container">
+    <section class="promo-banner">
+      <video id="heroVideo" class="bg-cover" src="https://files.catbox.moe/4oobgd.mp4" poster="https://i.postimg.cc/jSnpFfNn/IMG-0945.jpg" autoplay muted loop playsinline webkit-playsinline preload="auto"></video>
+      <div class="promo-inner">
+        <div class="promo-top-row">
+          <span class="promo-top-tag">เช็กสต็อกสด 24 ชม.</span>
+          <span id="videoBadge" class="video-status">กำลังโหลด...</span>
+        </div>
+        <div class="promo-pills">
+          <span class="promo-pill-red">ประกันดึงคืน 100%</span>
+          <span class="promo-pill-blue">เปลี่ยนพาสได้ทันที</span>
+          <span class="promo-pill-blue">โอนไว</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="tier-strip">
+      <div class="tier-track">
+        <span>สนใจสอบถามทักเพจ PPShop IDRov &amp; PPShop V2 หรือทัก LINE ร้าน • ไอดีราคาถูกที่สุด 100%</span>
+        <span>สนใจสอบถามทักเพจ PPShop IDRov &amp; PPShop V2 หรือทัก LINE ร้าน • ไอดีราคาถูกที่สุด 100%</span>
+      </div>
+    </div>
+
+    <div class="breadcrumb">หน้าหลัก &gt; หมวดหมู่ &gt; ไอดี RoV</div>
+    <div class="hero-header-wrap">
+      <div class="hero-text-col">
+        <h1 class="hero-title"><span class="hero-title-signature">Garena Rov ID คัดเกรดคุณภาพ 100%</span></h1>
+        <p class="subtitle">ไอดีสะอาดทุกตัว ! มีประกันหลังการขาย ปลอดภัยอย่างแน่นอน</p>
+      </div>
+      <div class="hero-side-art" aria-hidden="true">
+        <img src="https://s1.imgbb.ws/file/storage-sv1/G4eqqx.png" alt="Rank 10 Badge" decoding="sync" referrerpolicy="no-referrer" />
+      </div>
+    </div>
+
+    <input id="searchInput" class="search" type="search" placeholder="ค้นหารหัส, สกิน, ฮีโร่, สถานะไอดี..." />
+
+    <div class="tabs">
+      <span class="tab-chase active"><button class="tab active" data-cat="all">ทั้งหมด</button></span>
+      <span class="tab-chase"><button class="tab" data-cat="Infinite">Infinite</button></span>
+      <span class="tab-chase"><button class="tab" data-cat="Eternal">Eternal</button></span>
+      <span class="tab-chase"><button class="tab" data-cat="Dimensions">Dimensions</button></span>
+      <span class="tab-chase"><button class="tab" data-cat="Mythical">Mythical</button></span>
+      <span class="tab-chase"><button class="tab" data-cat="EVO">EVO</button></span>
+      <span class="tab-chase"><button class="tab" data-cat="Miracle">Miracle</button></span>
+      <span class="tab-chase"><button class="tab" data-cat="Ultimate">Ultimate</button></span>
+      <span class="tab-chase"><button class="tab" data-cat="fav">ถูกใจ (<span id="favCount">0</span>)</button></span>
+    </div>
+
+    <div id="grid" class="grid">
+      <div class="status-msg">กำลังโหลดรายการไอดีล่าสุด...</div>
+    </div>
+  </main>
+
+  <div class="bottom-bar-chase">
+    <nav class="bottom-bar">
+      <button id="favTabBtn" type="button">รายการโปรด</button>
+      <a class="fb-link" href="https://www.facebook.com/share/1TiGML1DLf/?mibextid=wwXIfr" target="_blank" rel="noopener">เพจร้าน</a>
+      <span class="line-chase-pill"><a class="line-link" href="https://line.me/ti/p/FErG8nqNPz">💬 ทัก LINE</a></span>
+    </nav>
+  </div>
+
+  <div id="lightbox" class="lightbox" aria-hidden="true">
+    <div class="lb-top">
+      <div class="lb-info">
+        <div id="lbCode" class="lb-code">#PP800 • Garena สะอาด</div>
+        <div id="lbTitle" class="lb-title">HERO 100 SKIN 119</div>
+      </div>
+      <button id="lbClose" class="lb-close" type="button">✕</button>
+    </div>
+    <div id="lbStage" class="lb-stage">
+      <button id="lbPrev" class="lb-nav lb-prev" type="button">‹</button>
+      <img id="lbImg" src="" alt="รูปไอดีเต็มจอ" />
+      <button id="lbNext" class="lb-nav lb-next" type="button">›</button>
+    </div>
+    <div class="lb-bottom">
+      <div>
+        <div id="lbPrice" class="lb-price">฿5,500</div>
+        <div id="lbCounter" class="lb-counter">1 / 1 • แตะเพื่อซูม</div>
+      </div>
+      <div class="lb-actions">
+        <button id="lbLine" class="lb-line" type="button">💬 ทัก LINE</button>
+        <button id="lbBuy" class="lb-buy" type="button">สั่งผ่านเพจ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BIN_ID = "6b24d9e21b791d55a1fc39ef";
+    const PAGE_URL = "https://www.facebook.com/share/1TiGML1DLf/?mibextid=wwXIfr";
+    const LINE_URL = "https://line.me/ti/p/FErG8nqNPz";
+    const FALLBACK_IMG = "https://placehold.co/640x480/0c0c12/ff1e38?text=PP+SHOP";
+    const HOT_IMG_URL = "https://s1.imgbb.ws/file/storage-sv1/G4h0Aq.png";
+    const NEW_MUSIC_URL = "https://files.catbox.moe/o0gl8e.mov";
+
+    (function setupHeroVideoStatus() {
+      const vid = document.getElementById("heroVideo");
+      const badge = document.getElementById("videoBadge");
+      if (!vid || !badge) return;
+      const markPlaying = () => { badge.textContent = "กำลังเล่น..."; };
+      const markFallback = () => { badge.textContent = "ภาพปกพร้อม"; };
+      vid.addEventListener("playing", markPlaying);
+      vid.addEventListener("error", markFallback);
+      vid.play?.().catch(markFallback);
+      setTimeout(() => {
+        if (vid.paused || vid.readyState < 2) markFallback();
+      }, 4500);
+    })();
+
+    (function setupBgMusic() {
+      const audio = document.getElementById("bgMusic");
+      const btn = document.getElementById("musicBtn");
+      if (!audio || !btn) return;
+      if (NEW_MUSIC_URL && NEW_MUSIC_URL.trim()) {
+        audio.src = NEW_MUSIC_URL.trim();
+        audio.load();
+      }
+      audio.volume = 0.45;
+      audio.muted = false;
+      const syncLabel = () => { btn.textContent = audio.paused ? "🔇 เปิดเพลง" : "🔊 ปิดเพลง"; };
+      const tryAutoplay = () => {
+        audio.muted = false;
+        const p = audio.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => { syncLabel(); cleanupUnlock(); }).catch(syncLabel);
+        } else {
+          syncLabel();
+        }
+      };
+      const unlockOnFirstTouch = () => { if (audio.paused) tryAutoplay(); };
+      const cleanupUnlock = () => {
+        document.removeEventListener("pointerdown", unlockOnFirstTouch);
+        document.removeEventListener("touchstart", unlockOnFirstTouch);
+        document.removeEventListener("scroll", unlockOnFirstTouch);
+      };
+      audio.addEventListener("play", syncLabel);
+      audio.addEventListener("pause", syncLabel);
+      audio.addEventListener("error", () => { btn.textContent = "🔇 เพลงไม่พร้อม"; });
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (audio.paused) tryAutoplay();
+        else audio.pause();
+      });
+      document.addEventListener("pointerdown", unlockOnFirstTouch, { passive: true });
+      document.addEventListener("touchstart", unlockOnFirstTouch, { passive: true });
+      document.addEventListener("scroll", unlockOnFirstTouch, { passive: true });
+      syncLabel();
+      tryAutoplay();
+    })();
+
+    let items = [];
+    let viewList = [];
+    let lbIndex = 0;
+    let activeCat = "all";
+    let query = "";
+    let favs = JSON.parse(localStorage.getItem("ppshop_favs") || "[]");
+    let toastTimer = null;
+
+    function stripDuplicateLeadingCode(code, rawTitle) {
+      const cleanCode = String(code || "").trim();
+      let t = String(rawTitle || "ไอดี RoV").trim();
+      if (!cleanCode) return t;
+      const escaped = cleanCode.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      t = t.replace(new RegExp(`^(?:${escaped}\\s*)+`, "i"), "").trim();
+      return t || "ไอดี RoV";
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      if (!t) return;
+      t.textContent = msg; t.classList.add("show");
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function formatMoney(val) {
+      const num = Number(String(val || 0).replace(/[^0-9.]/g, ""));
+      return "฿" + (Number.isFinite(num) ? num.toLocaleString("th-TH") : "0");
+    }
+
+    function formatSoldCount(rawSold) {
+      if (typeof rawSold === "number" && Number.isFinite(rawSold)) return Math.max(0, Math.floor(rawSold));
+      if (typeof rawSold === "string" && /^\d+$/.test(rawSold.trim())) return Number(rawSold.trim());
+      return 0;
+    }
+
+    function isSoldOutItem(it) {
+      if (!it || typeof it !== "object") return false;
+      if (it.soldOut === true || it.sold === true || it.isSold === true || it.available === false) return true;
+      const stockNum = Number(it.stock);
+      if (it.stock !== undefined && it.stock !== null && String(it.stock).trim() !== "" && Number.isFinite(stockNum) && stockNum <= 0) return true;
+      const stateText = String(it.status || it.state || it.tag || "").toLowerCase();
+      return /sold\s*out|soldout|^sold$|หมด|ขายแล้ว/.test(stateText);
+    }
+
+    function isHotItem(it) {
+      if (!it || typeof it !== "object") return false;
+      if (isSoldOutItem(it)) return false;
+      if (it.hot === false || it.isNew === false) return false;
+      return true;
+    }
+
+    function saveFavs() {
+      localStorage.setItem("ppshop_favs", JSON.stringify(favs));
+      document.getElementById("favCount").textContent = favs.length;
+    }
+
+    window.toggleFav = function (code) {
+      favs = favs.includes(code) ? favs.filter((x) => x !== code) : [...favs, code];
+      saveFavs(); render();
+    };
+
+    window.orderItemByCode = async function (code, channel = "page") {
+      const targetUrl = channel === "line" ? LINE_URL : PAGE_URL;
+      try { await navigator.clipboard?.writeText("สนใจไอดี " + code); } catch (_) {}
+      showToast("คัดลอกรหัส " + code + " แล้ว");
+      window.open(targetUrl, "_blank", "noopener");
+    };
+
+    const lb = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lbImg");
+    function updateLightbox() {
+      const it = viewList[lbIndex];
+      if (!it) return;
+      const code = String(it.code || it.id || "#PP");
+      lbImg.src = it.image || it.img || FALLBACK_IMG;
+      document.getElementById("lbCode").textContent = code + " • " + (it.status || "Garena สะอาด");
+      document.getElementById("lbTitle").textContent = stripDuplicateLeadingCode(code, it.title || it.name);
+      document.getElementById("lbPrice").textContent = formatMoney(it.price);
+      document.getElementById("lbCounter").textContent = (lbIndex + 1) + " / " + viewList.length;
+      document.getElementById("lbLine").onclick = () => orderItemByCode(code, "line");
+      document.getElementById("lbBuy").onclick = () => orderItemByCode(code, "page");
+    }
+    window.openLightbox = function (pos) {
+      if (!viewList.length) return;
+      lbIndex = pos; updateLightbox(); lb.classList.add("open");
+    };
+    document.getElementById("lbClose").onclick = () => lb.classList.remove("open");
+    document.getElementById("lbPrev").onclick = () => { lbIndex = (lbIndex - 1 + viewList.length) % viewList.length; updateLightbox(); };
+    document.getElementById("lbNext").onclick = () => { lbIndex = (lbIndex + 1) % viewList.length; updateLightbox(); };
+
+    function render() {
+      const grid = document.getElementById("grid");
+      try {
+        const q = query.trim().toLowerCase();
+        viewList = items.filter((it) => {
+          const code = String(it.code || it.id || "");
+          const title = stripDuplicateLeadingCode(code, it.title || it.name);
+          const cat = String(it.category || it.cat || "");
+          const status = String(it.status || "Garena สะอาด");
+          if (activeCat === "fav" && !favs.includes(code)) return false;
+          if (activeCat !== "all" && activeCat !== "fav" && cat.toLowerCase() !== activeCat.toLowerCase()) return false;
+          if (q && !(code + " " + title + " " + cat + " " + status).toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        if (!viewList.length) {
+          grid.innerHTML = '<div class="status-msg">ไม่พบรายการไอดีในหมวดนี้</div>';
+          return;
+        }
+
+        grid.innerHTML = viewList.map((it, pos) => {
+          const code = String(it.code || it.id || "#PP");
+          const safeCode = code.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+          const title = stripDuplicateLeadingCode(code, it.title || it.name);
+          const cat = String(it.category || it.cat || "rov");
+          const status = String(it.status || "Garena สะอาด");
+          const price = formatMoney(it.price);
+          const oldPrice = it.oldPrice ? formatMoney(it.oldPrice) : "";
+          const img = it.image || it.img || FALLBACK_IMG;
+          const isFav = favs.includes(code);
+          const soldOut = isSoldOutItem(it);
+          const soldCount = formatSoldCount(it.sold);
+          const imgAttr = pos < 4 ? 'loading="eager" decoding="sync"' : 'loading="lazy" decoding="async"';
+          const hotHtml = isHotItem(it) ? `
+            <div class="hot-badge-static" aria-label="HOT">
+              <img src="${HOT_IMG_URL}" alt="HOT" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none';" />
+            </div>
+          ` : "";
+
+          return `
+            <div class="card-chase">
+              <div class="card-chase-bg"></div>
+              <article class="card ${soldOut ? "is-sold" : ""}">
+                ${hotHtml}
+                <div class="img-wrap" onclick="openLightbox(${pos})">
+                  <img ${imgAttr} src="${img}" alt="${title}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" />
+                  ${soldOut ? '<span class="sold-out-stamp">Sold Out</span>' : ''}
+                  <span class="tag-right ${soldOut ? "sold" : ""}">${soldOut ? "Sold Out" : "ส่งทันที"}</span>
+                  <button class="fav-btn ${isFav ? "active" : ""}" type="button" onclick="event.stopPropagation();toggleFav('${safeCode}')">♥</button>
+                </div>
+                <div class="body">
+                  <div class="top-meta-row">
+                    <span class="cat-chip">${cat}</span>
+                    <span class="price">${price}</span>
+                  </div>
+                  ${oldPrice ? `<div class="old-price">${oldPrice}</div>` : ''}
+                  <div class="title">${code} ${title}</div>
+                  <span class="sec-badge">🔒 ${status}</span>
+                  <div class="foot-row">
+                    <span>สต็อก ${soldOut ? 0 : (it.stock ?? 1)}</span>
+                    ${soldOut ? '<span class="sold-out-text">Sold Out</span>' : (soldCount > 0 ? `<span>ขายแล้ว ${soldCount}</span>` : '<span>พร้อมส่ง</span>')}
+                  </div>
+                  <div class="card-actions">
+                    <span class="card-btn-chase line"><button class="line-btn" type="button" onclick="orderItemByCode('${safeCode}', 'line')">💬 ทัก LINE</button></span>
+                    <span class="card-btn-chase page"><button class="buy-btn" type="button" onclick="orderItemByCode('${safeCode}', 'page')">สั่งผ่านเพจ</button></span>
+                  </div>
+                </div>
+              </article>
+            </div>
+          `;
+        }).join("");
+      } catch (err) {
+        grid.innerHTML = '<div class="status-msg">เกิดข้อผิดพลาดในการแสดงผล: ' + (err?.message || err) + '</div>';
+      }
+    }
+
+    async function loadItems() {
+      try {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest?t=${Date.now()}`, {
+          cache: "no-store",
+          headers: { "X-Bin-Meta": "false" }
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const rec = data.record || data;
+        items = Array.isArray(rec) ? rec : (Array.isArray(rec.items) ? rec.items : []);
+        render();
+      } catch (err) {
+        document.getElementById("grid").innerHTML = '<div class="status-msg">โหลดรายการไอดีไม่สำเร็จ (' + (err?.message || err) + ')</div>';
+      }
+    }
+
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((b) => { b.classList.remove("active"); b.closest(".tab-chase")?.classList.remove("active"); });
+        btn.classList.add("active"); btn.closest(".tab-chase")?.classList.add("active");
+        activeCat = btn.dataset.cat; render();
+      });
+    });
+    document.getElementById("favTabBtn").addEventListener("click", () => { document.querySelector('.tab[data-cat="fav"]')?.click(); });
+    document.getElementById("searchInput").addEventListener("input", (e) => { query = e.target.value; render(); });
+
+    saveFavs();
+    loadItems();
+  </script>
+</body>
+</html>
