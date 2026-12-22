@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://api.jsonbin.io" crossorigin />
+  <link rel="preconnect" href="https://files.catbox.moe" crossorigin />
   <link rel="preconnect" href="https://i.postimg.cc" crossorigin />
   <link rel="preconnect" href="https://s1.imgbb.ws" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet" />
@@ -266,7 +267,7 @@
     </div>
   </header>
 
-  <audio id="bgMusic" src="https://files.catbox.moe/o0gl8e.mov" loop preload="metadata"></audio>
+  <audio id="bgMusic" src="https://files.catbox.moe/xrhgb6.m4a" loop preload="auto" playsinline></audio>
   <button id="musicBtn" class="music-btn" type="button">🔇 เปิดเพลง</button>
   <div id="toast" class="toast">คัดลอกรหัสแล้ว</div>
 
@@ -360,7 +361,7 @@
     const LINE_URL = "https://line.me/ti/p/FErG8nqNPz";
     const FALLBACK_IMG = "https://placehold.co/640x480/0c0c12/ff1e38?text=PP+SHOP";
     const HOT_IMG_URL = "https://s1.imgbb.ws/file/storage-sv1/G4h0Aq.png";
-    const NEW_MUSIC_URL = "https://files.catbox.moe/o0gl8e.mov";
+    const NEW_MUSIC_URL = "https://files.catbox.moe/xrhgb6.m4a";
 
     (function setupHeroVideoStatus() {
       const vid = document.getElementById("heroVideo");
@@ -378,29 +379,65 @@
       const audio = document.getElementById("bgMusic");
       const btn = document.getElementById("musicBtn");
       if (!audio || !btn) return;
-      if (NEW_MUSIC_URL && NEW_MUSIC_URL.trim()) { audio.src = NEW_MUSIC_URL.trim(); audio.load(); }
-      audio.volume = 0.45; audio.muted = false;
+      const trackUrl = (NEW_MUSIC_URL && NEW_MUSIC_URL.trim()) || audio.currentSrc || audio.src;
+      if (trackUrl && audio.src !== trackUrl) audio.src = trackUrl;
+      audio.preload = "auto";
+      audio.volume = 0.45;
+      audio.muted = false;
+      audio.load();
+
+      let unlocked = false;
+      let starting = false;
+
       const syncLabel = () => { btn.textContent = audio.paused ? "🔇 เปิดเพลง" : "🔊 ปิดเพลง"; };
-      const tryAutoplay = () => {
-        audio.muted = false;
-        const p = audio.play();
-        if (p && typeof p.then === "function") p.then(() => { syncLabel(); cleanupUnlock(); }).catch(syncLabel);
-        else syncLabel();
-      };
-      const unlockOnFirstTouch = () => { if (audio.paused) tryAutoplay(); };
       const cleanupUnlock = () => {
-        document.removeEventListener("pointerdown", unlockOnFirstTouch);
-        document.removeEventListener("touchstart", unlockOnFirstTouch);
-        document.removeEventListener("scroll", unlockOnFirstTouch);
+        document.removeEventListener("pointerdown", unlockAndPlay, true);
+        document.removeEventListener("touchstart", unlockAndPlay, true);
+        document.removeEventListener("click", unlockAndPlay, true);
       };
-      audio.addEventListener("play", syncLabel);
+
+      async function startPlayback() {
+        if (starting) return;
+        starting = true;
+        try {
+          if (audio.readyState === 0) audio.load();
+          audio.muted = false;
+          await audio.play();
+          unlocked = true;
+          cleanupUnlock();
+        } catch (_) {
+          // รอการแตะครั้งถัดไปหากเบราว์เซอร์ยังบล็อก
+        } finally {
+          starting = false;
+          syncLabel();
+        }
+      }
+
+      function unlockAndPlay() {
+        if (!audio.paused || unlocked) return;
+        startPlayback();
+      }
+
+      audio.addEventListener("play", () => { unlocked = true; syncLabel(); });
       audio.addEventListener("pause", syncLabel);
       audio.addEventListener("error", () => { btn.textContent = "🔇 เพลงไม่พร้อม"; });
-      btn.addEventListener("click", (e) => { e.stopPropagation(); if (audio.paused) tryAutoplay(); else audio.pause(); });
-      document.addEventListener("pointerdown", unlockOnFirstTouch, { passive: true });
-      document.addEventListener("touchstart", unlockOnFirstTouch, { passive: true });
-      document.addEventListener("scroll", unlockOnFirstTouch, { passive: true });
-      syncLabel(); tryAutoplay();
+
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!audio.paused) {
+          audio.pause();
+          syncLabel();
+          return;
+        }
+        startPlayback();
+      });
+
+      document.addEventListener("pointerdown", unlockAndPlay, { capture: true, passive: true });
+      document.addEventListener("touchstart", unlockAndPlay, { capture: true, passive: true });
+      document.addEventListener("click", unlockAndPlay, { capture: true, passive: true });
+
+      syncLabel();
+      startPlayback();
     })();
 
     let items = []; let viewList = []; let lbIndex = 0; let activeCat = "all"; let query = "";
