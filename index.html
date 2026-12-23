@@ -356,7 +356,9 @@
   </div>
 
   <script>
-    const BIN_ID = "6b24d9e21b791d55a1fc39ef";
+    const BIN_ID = "6b2bc4b920bef432c7414d1f";
+    // เว้นว่างไว้สำหรับหน้าร้านสาธารณะ; หาก BIN เป็น Private และต้องการเทสต์อ่านชั่วคราว ให้ใส่คีย์เฉพาะในเครื่องผ่าน query/localStorage แทนการฝังในโค้ด
+    const READ_MASTER_KEY = localStorage.getItem("ppshop_store_read_key") || "";
     const PAGE_URL = "https://www.facebook.com/share/1TiGML1DLf/?mibextid=wwXIfr";
     const LINE_URL = "https://line.me/ti/p/FErG8nqNPz";
     const FALLBACK_IMG = "https://placehold.co/640x480/0c0c12/ff1e38?text=PP+SHOP";
@@ -406,7 +408,6 @@
           unlocked = true;
           cleanupUnlock();
         } catch (_) {
-          // รอการแตะครั้งถัดไปหากเบราว์เซอร์ยังบล็อก
         } finally {
           starting = false;
           syncLabel();
@@ -443,6 +444,37 @@
     let items = []; let viewList = []; let lbIndex = 0; let activeCat = "all"; let query = "";
     let favs = JSON.parse(localStorage.getItem("ppshop_favs") || "[]");
     let toastTimer = null;
+
+    function normalizeStoreItem(raw) {
+      if (!raw || typeof raw !== "object") return raw;
+      const code = String(raw.code || raw.id || "#PP").trim();
+      const heroes = Number(raw.heroes ?? raw.hero ?? 0);
+      const skins = Number(raw.skins ?? raw.skin ?? 0);
+      const note = String(raw.note || "").trim();
+      const cats = Array.isArray(raw.categories) ? raw.categories.filter(Boolean) : [];
+      const fallbackTitle = [
+        (heroes > 0 || skins > 0) ? `HERO ${heroes} SKIN ${skins}` : "",
+        note
+      ].filter(Boolean).join(" · ") || "ไอดี RoV";
+      const title = String(raw.title || raw.name || fallbackTitle).trim();
+      const category = String(raw.category || raw.cat || cats.find((c) => c !== "ทั่วไป") || cats[0] || "rov");
+      const security = String(raw.security || raw.status || "การีน่าสะอาด");
+      const sold = !!(raw.stockStatus === "sold" || raw.sold === true || raw.soldOut === true);
+      const createdAt = Number(raw.createdAt || 0);
+      const isNew = raw.isNew !== undefined ? raw.isNew : (!sold && createdAt > 0 && (Date.now() - createdAt) <= 5 * 24 * 60 * 60 * 1000);
+      return {
+        ...raw,
+        code,
+        title,
+        category,
+        categories: cats,
+        status: security,
+        sold,
+        soldOut: sold,
+        stockStatus: sold ? "sold" : "available",
+        isNew
+      };
+    }
 
     function stripDuplicateLeadingCode(code, rawTitle) {
       const cleanCode = String(code || "").trim();
@@ -521,11 +553,16 @@
         viewList = items.filter((it) => {
           const code = String(it.code || it.id || "");
           const title = stripDuplicateLeadingCode(code, it.title || it.name);
+          const cats = Array.isArray(it.categories) ? it.categories : [];
           const cat = String(it.category || it.cat || "");
           const status = String(it.status || "Garena สะอาด");
           if (activeCat === "fav" && !favs.includes(code)) return false;
-          if (activeCat !== "all" && activeCat !== "fav" && cat.toLowerCase() !== activeCat.toLowerCase()) return false;
-          if (q && !(code + " " + title + " " + cat + " " + status).toLowerCase().includes(q)) return false;
+          if (activeCat !== "all" && activeCat !== "fav") {
+            const matchCat = cat.toLowerCase() === activeCat.toLowerCase()
+              || cats.some((c) => String(c).toLowerCase() === activeCat.toLowerCase());
+            if (!matchCat) return false;
+          }
+          if (q && !(code + " " + title + " " + cat + " " + cats.join(" ") + " " + status).toLowerCase().includes(q)) return false;
           return true;
         });
 
@@ -583,11 +620,14 @@
 
     async function loadItems() {
       try {
-        const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest?t=${Date.now()}`, { cache: "no-store", headers: { "X-Bin-Meta": "false" } });
+        const headers = { "X-Bin-Meta": "false" };
+        if (READ_MASTER_KEY) headers["X-Master-Key"] = READ_MASTER_KEY;
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest?t=${Date.now()}`, { cache: "no-store", headers });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         const rec = data.record || data;
-        items = Array.isArray(rec) ? rec : (Array.isArray(rec.items) ? rec.items : []);
+        const rawList = Array.isArray(rec) ? rec : (Array.isArray(rec.items) ? rec.items : []);
+        items = rawList.map(normalizeStoreItem);
         render();
       } catch (err) {
         document.getElementById("grid").innerHTML = '<div class="status-msg">โหลดรายการไอดีไม่สำเร็จ (' + (err?.message || err) + ')</div>';
