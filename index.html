@@ -357,7 +357,10 @@
 
   <script>
     const BIN_ID = "6b2bc4b920bef432c7414d1f";
-    // เว้นว่างไว้สำหรับหน้าร้านสาธารณะ; หาก BIN เป็น Private และต้องการเทสต์อ่านชั่วคราว ให้ใส่คีย์เฉพาะในเครื่องผ่าน query/localStorage แทนการฝังในโค้ด
+    const STOCK_FILES = [
+      "./ppshop-stock-backup-2026-12-23%205.json",
+      "./stock.json"
+    ];
     const READ_MASTER_KEY = localStorage.getItem("ppshop_store_read_key") || "";
     const PAGE_URL = "https://www.facebook.com/share/1TiGML1DLf/?mibextid=wwXIfr";
     const LINE_URL = "https://line.me/ti/p/FErG8nqNPz";
@@ -618,20 +621,50 @@
       }
     }
 
+    function extractRawList(data) {
+      const rec = data && data.record ? data.record : data;
+      if (Array.isArray(rec)) return rec;
+      if (rec && Array.isArray(rec.items)) return rec.items;
+      return null;
+    }
+
     async function loadItems() {
-      try {
-        const headers = { "X-Bin-Meta": "false" };
-        if (READ_MASTER_KEY) headers["X-Master-Key"] = READ_MASTER_KEY;
-        const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest?t=${Date.now()}`, { cache: "no-store", headers });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        const rec = data.record || data;
-        const rawList = Array.isArray(rec) ? rec : (Array.isArray(rec.items) ? rec.items : []);
-        items = rawList.map(normalizeStoreItem);
-        render();
-      } catch (err) {
-        document.getElementById("grid").innerHTML = '<div class="status-msg">โหลดรายการไอดีไม่สำเร็จ (' + (err?.message || err) + ')</div>';
+      let lastErr = null;
+
+      for (const filePath of STOCK_FILES) {
+        try {
+          const sep = filePath.includes("?") ? "&" : "?";
+          const res = await fetch(`${filePath}${sep}t=${Date.now()}`, { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          const rawList = extractRawList(data);
+          if (!rawList) throw new Error("รูปแบบ JSON ไม่ถูกต้อง");
+          items = rawList.map(normalizeStoreItem);
+          render();
+          return;
+        } catch (err) {
+          lastErr = err;
+        }
       }
+
+      if (READ_MASTER_KEY) {
+        try {
+          const headers = { "X-Bin-Meta": "false", "X-Master-Key": READ_MASTER_KEY };
+          const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest?t=${Date.now()}`, { cache: "no-store", headers });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          const rawList = extractRawList(data);
+          if (!rawList) throw new Error("รูปแบบ JSON ไม่ถูกต้อง");
+          items = rawList.map(normalizeStoreItem);
+          render();
+          return;
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+
+      document.getElementById("grid").innerHTML =
+        '<div class="status-msg">โหลดรายการไอดีไม่สำเร็จ (' + (lastErr?.message || lastErr || "ไม่พบไฟล์สต็อก") + ')</div>';
     }
 
     document.querySelectorAll(".tab").forEach((btn) => {
