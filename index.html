@@ -221,9 +221,7 @@
     .buy-btn { position: relative; z-index: 1; width: 100%; padding: 7px 4px; border: none; border-radius: 8.5px; background: linear-gradient(135deg, var(--red-glow), var(--red-dark)); color: #fff; font-weight: 900; font-size: 11.5px; cursor: pointer; }
     .line-btn { position: relative; z-index: 1; width: 100%; padding: 7px 4px; border: none; border-radius: 8.5px; background: linear-gradient(135deg, var(--line), var(--line-dark)); color: #fff; font-weight: 900; font-size: 11.5px; cursor: pointer; }
 
-    .load-more-wrap { grid-column: 1 / -1; text-align: center; margin-top: 8px; }
-    .load-more-btn { padding: 11px 22px; border-radius: 999px; border: 1.5px solid var(--blue-glow); background: linear-gradient(135deg, #161826, #0b0c14); color: #fff; font-weight: 800; font-size: 13.5px; cursor: pointer; }
-
+    .scroll-sentinel { grid-column: 1 / -1; height: 24px; }
     .status-msg { grid-column: 1 / -1; text-align: center; padding: 36px 16px; color: var(--muted); background: var(--panel); border: 1px solid #331722; border-radius: 14px; }
     .bottom-bar-chase { position: fixed; left: 10px; bottom: calc(16px + env(safe-area-inset-bottom)); padding: 2px; border-radius: 999px; overflow: hidden; background: #14070b; z-index: 30; }
     .bottom-bar-chase::before { content: ""; position: absolute; inset: -320%; background: conic-gradient(from 0deg, var(--red-glow) 0deg, #ff9aa6 45deg, var(--blue-glow) 130deg, transparent 190deg, var(--line-glow) 265deg, #ffffff 310deg, transparent 360deg); animation: borderChase 2.6s linear infinite; will-change: transform; pointer-events: none; }
@@ -371,7 +369,8 @@
     const FALLBACK_IMG = "https://placehold.co/640x480/0c0c12/ff1e38?text=PP+SHOP";
     const HOT_IMG_URL = "https://s1.imgbb.ws/file/storage-sv1/G4h0Aq.png";
     const NEW_MUSIC_URL = "https://files.catbox.moe/4s17ta.m4a";
-    const PAGE_SIZE = 24;
+    const PAGE_SIZE = 32;
+    const WINDOW_BACK = 24;
 
     (function setupHeroVideoStatus() {
       const vid = document.getElementById("heroVideo");
@@ -424,34 +423,26 @@
         startPlayback();
       }
 
-      audio.addEventListener("play", () => {
-        unlocked = true;
-        removeUnlockListeners();
-        syncLabel();
-      });
+      audio.addEventListener("play", () => { unlocked = true; removeUnlockListeners(); syncLabel(); });
       audio.addEventListener("pause", syncLabel);
       audio.addEventListener("error", () => { btn.textContent = "🔇 เพลงไม่พร้อม"; });
 
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        if (!audio.paused) {
-          audio.pause();
-          syncLabel();
-          return;
-        }
+        if (!audio.paused) { audio.pause(); syncLabel(); return; }
         startPlayback();
       });
 
       window.addEventListener("touchstart", handleFirstInteraction, { capture: true, passive: true });
       window.addEventListener("pointerdown", handleFirstInteraction, { capture: true, passive: true });
       window.addEventListener("click", handleFirstInteraction, { capture: true, passive: true });
-
       syncLabel();
     })();
 
     let items = [];
     let viewList = [];
-    let visibleLimit = PAGE_SIZE;
+    let renderStart = 0;
+    let renderEnd = PAGE_SIZE;
     let lbIndex = 0;
     let activeCat = "all";
     let query = "";
@@ -459,6 +450,8 @@
     let toastTimer = null;
     let isScrolling = false;
     let scrollTimer = null;
+    let sentinelObserver = null;
+    let loadingChunk = false;
 
     window.addEventListener("scroll", () => {
       isScrolling = true;
@@ -541,7 +534,6 @@
       showToast("คัดลอกรหัส " + code + " แล้ว");
       window.open(targetUrl, "_blank", "noopener");
     };
-    window.loadMoreCards = function () { visibleLimit += PAGE_SIZE; render(false); };
 
     const lb = document.getElementById("lightbox"); const lbImg = document.getElementById("lbImg");
     function updateLightbox() {
@@ -560,9 +552,86 @@
     document.getElementById("lbPrev").onclick = () => { lbIndex = (lbIndex - 1 + viewList.length) % viewList.length; updateLightbox(); };
     document.getElementById("lbNext").onclick = () => { lbIndex = (lbIndex + 1) % viewList.length; updateLightbox(); };
 
-    function render(resetLimit = true) {
+    function buildCardHtml(it, pos) {
+      const code = String(it.code || it.id || "#PP");
+      const safeCode = code.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+      const title = stripDuplicateLeadingCode(code, it.title || it.name);
+      const cat = String(it.category || it.cat || "rov");
+      const status = String(it.status || "Garena สะอาด");
+      const price = formatMoney(it.price);
+      const oldPrice = it.oldPrice ? formatMoney(it.oldPrice) : "";
+      const img = it.image || it.img || FALLBACK_IMG;
+      const isFav = favs.includes(code);
+      const soldOut = isSoldOutItem(it);
+      const soldCount = formatSoldCount(it.soldCount ?? it.sold);
+      const stockNum = soldOut ? 0 : Math.max(1, Number(it.stock || it.quantity || 1));
+      const imgAttr = pos < 4 ? 'loading="eager" decoding="async"' : 'loading="lazy" decoding="async"';
+      const hotHtml = isHotItem(it) ? `<div class="hot-badge-static" aria-label="HOT"><img src="${HOT_IMG_URL}" alt="HOT" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none';" /></div>` : "";
+
+      return `
+        <div class="card-chase">
+          <div class="card-chase-bg"></div>
+          <article class="card ${soldOut ? "is-sold" : ""}">
+            ${hotHtml}
+            <div class="img-wrap" onclick="openLightbox(${pos})">
+              <img ${imgAttr} src="${img}" alt="${title}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" />
+              ${soldOut ? '<span class="sold-out-stamp">Sold Out</span>' : ''}
+              <span class="tag-right ${soldOut ? "sold" : ""}">${soldOut ? "Sold Out" : "ส่งทันที"}</span>
+              <button class="fav-btn ${isFav ? "active" : ""}" type="button" onclick="event.stopPropagation();toggleFav('${safeCode}')">♥</button>
+            </div>
+            <div class="body">
+              <div class="top-meta-row"><span class="cat-chip">${cat}</span><span class="price">${price}</span></div>
+              ${oldPrice ? `<div class="old-price">${oldPrice}</div>` : ''}
+              <div class="title">${code} ${title}</div>
+              <span class="sec-badge">🔒 ${status}</span>
+              <div class="foot-row">
+                <span>สต็อก ${stockNum}</span>
+                ${soldOut ? '<span class="sold-out-text">Sold Out</span>' : (soldCount > 0 ? `<span>ขายแล้ว ${soldCount}</span>` : '<span>พร้อมส่ง</span>')}
+              </div>
+              <div class="card-actions">
+                <span class="card-btn-chase line"><button class="line-btn" type="button" onclick="orderItemByCode('${safeCode}', 'line')">💬 ทัก LINE</button></span>
+                <span class="card-btn-chase page"><button class="buy-btn" type="button" onclick="orderItemByCode('${safeCode}', 'page')">สั่งผ่านเพจ</button></span>
+              </div>
+            </div>
+          </article>
+        </div>
+      `;
+    }
+
+    function attachSentinel(grid) {
+      if (sentinelObserver) sentinelObserver.disconnect();
+      if (renderEnd >= viewList.length) return;
+      const sentinel = document.createElement("div");
+      sentinel.className = "scroll-sentinel";
+      grid.appendChild(sentinel);
+
+      sentinelObserver = new IntersectionObserver((entries) => {
+        if (!entries[0]?.isIntersecting || loadingChunk || renderEnd >= viewList.length) return;
+        loadingChunk = true;
+        requestAnimationFrame(() => {
+          const prevEnd = renderEnd;
+          renderEnd = Math.min(viewList.length, renderEnd + PAGE_SIZE);
+          // คืนแรมการ์ดชุดเก่าที่ห่างออกไปเกิน WINDOW_BACK เพื่อลดโอกาส Safari เด้ง
+          if (renderEnd - renderStart > PAGE_SIZE + WINDOW_BACK) {
+            renderStart = renderEnd - (PAGE_SIZE + WINDOW_BACK);
+            render(false);
+            loadingChunk = false;
+            return;
+          }
+          const chunk = viewList.slice(prevEnd, renderEnd).map((it, i) => buildCardHtml(it, prevEnd + i)).join("");
+          sentinel.insertAdjacentHTML("beforebegin", chunk);
+          if (renderEnd >= viewList.length) {
+            sentinel.remove();
+            sentinelObserver?.disconnect();
+          }
+          loadingChunk = false;
+        });
+      }, { rootMargin: "420px 0px" });
+      sentinelObserver.observe(sentinel);
+    }
+
+    function render(resetWindow = true) {
       const grid = document.getElementById("grid");
-      if (resetLimit) visibleLimit = PAGE_SIZE;
       try {
         const q = query.trim().toLowerCase();
         viewList = items.filter((it) => {
@@ -581,61 +650,22 @@
           return true;
         });
 
-        if (!viewList.length) { grid.innerHTML = '<div class="status-msg">ไม่พบรายการไอดีในหมวดนี้</div>'; return; }
+        if (!viewList.length) {
+          sentinelObserver?.disconnect();
+          grid.innerHTML = '<div class="status-msg">ไม่พบรายการไอดีในหมวดนี้</div>';
+          return;
+        }
 
-        const slice = viewList.slice(0, visibleLimit);
-        const cardsHtml = slice.map((it, pos) => {
-          const code = String(it.code || it.id || "#PP");
-          const safeCode = code.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-          const title = stripDuplicateLeadingCode(code, it.title || it.name);
-          const cat = String(it.category || it.cat || "rov");
-          const status = String(it.status || "Garena สะอาด");
-          const price = formatMoney(it.price);
-          const oldPrice = it.oldPrice ? formatMoney(it.oldPrice) : "";
-          const img = it.image || it.img || FALLBACK_IMG;
-          const isFav = favs.includes(code);
-          const soldOut = isSoldOutItem(it);
-          const soldCount = formatSoldCount(it.soldCount ?? it.sold);
-          const stockNum = soldOut ? 0 : Math.max(1, Number(it.stock || it.quantity || 1));
-          const imgAttr = pos < 4 ? 'loading="eager" decoding="async"' : 'loading="lazy" decoding="async"';
-          const hotHtml = isHotItem(it) ? `<div class="hot-badge-static" aria-label="HOT"><img src="${HOT_IMG_URL}" alt="HOT" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none';" /></div>` : "";
+        if (resetWindow) {
+          renderStart = 0;
+          renderEnd = Math.min(viewList.length, PAGE_SIZE);
+        } else {
+          renderEnd = Math.min(viewList.length, Math.max(renderEnd, PAGE_SIZE));
+        }
 
-          return `
-            <div class="card-chase">
-              <div class="card-chase-bg"></div>
-              <article class="card ${soldOut ? "is-sold" : ""}">
-                ${hotHtml}
-                <div class="img-wrap" onclick="openLightbox(${pos})">
-                  <img ${imgAttr} src="${img}" alt="${title}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" />
-                  ${soldOut ? '<span class="sold-out-stamp">Sold Out</span>' : ''}
-                  <span class="tag-right ${soldOut ? "sold" : ""}">${soldOut ? "Sold Out" : "ส่งทันที"}</span>
-                  <button class="fav-btn ${isFav ? "active" : ""}" type="button" onclick="event.stopPropagation();toggleFav('${safeCode}')">♥</button>
-                </div>
-                <div class="body">
-                  <div class="top-meta-row"><span class="cat-chip">${cat}</span><span class="price">${price}</span></div>
-                  ${oldPrice ? `<div class="old-price">${oldPrice}</div>` : ''}
-                  <div class="title">${code} ${title}</div>
-                  <span class="sec-badge">🔒 ${status}</span>
-                  <div class="foot-row">
-                    <span>สต็อก ${stockNum}</span>
-                    ${soldOut ? '<span class="sold-out-text">Sold Out</span>' : (soldCount > 0 ? `<span>ขายแล้ว ${soldCount}</span>` : '<span>พร้อมส่ง</span>')}
-                  </div>
-                  <div class="card-actions">
-                    <span class="card-btn-chase line"><button class="line-btn" type="button" onclick="orderItemByCode('${safeCode}', 'line')">💬 ทัก LINE</button></span>
-                    <span class="card-btn-chase page"><button class="buy-btn" type="button" onclick="orderItemByCode('${safeCode}', 'page')">สั่งผ่านเพจ</button></span>
-                  </div>
-                </div>
-              </article>
-            </div>
-          `;
-        }).join("");
-
-        const remain = viewList.length - slice.length;
-        const moreBtnHtml = remain > 0
-          ? `<div class="load-more-wrap"><button class="load-more-btn" type="button" onclick="loadMoreCards()">โหลดเพิ่มอีก (เหลือ ${remain} ไอดี)</button></div>`
-          : "";
-
-        grid.innerHTML = cardsHtml + moreBtnHtml;
+        const slice = viewList.slice(renderStart, renderEnd);
+        grid.innerHTML = slice.map((it, idx) => buildCardHtml(it, renderStart + idx)).join("");
+        attachSentinel(grid);
       } catch (err) {
         grid.innerHTML = '<div class="status-msg">เกิดข้อผิดพลาดในการแสดงผล: ' + (err?.message || err) + '</div>';
       }
