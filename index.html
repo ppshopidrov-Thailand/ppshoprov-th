@@ -270,11 +270,11 @@
 
   <main class="container">
     <section class="promo-banner">
-      <video id="heroVideo" class="bg-cover" src="https://files.catbox.moe/4oobgd.mp4" poster="https://i.postimg.cc/jSnpFfNn/IMG-0945.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video>
+      <video id="heroVideo" class="bg-cover" src="https://files.catbox.moe/3n646j.mov" poster="https://i.postimg.cc/jSnpFfNn/IMG-0945.jpg" autoplay muted loop playsinline webkit-playsinline preload="auto"></video>
       <div class="promo-inner">
         <div class="promo-top-row">
           <span class="promo-top-tag">เช็กสต็อกสด 24 ชม.</span>
-          <span id="videoBadge" class="video-status">กำลังโหลด...</span>
+          <span id="videoBadge" class="video-status">กำลังเล่น...</span>
         </div>
         <div class="promo-pills">
           <span class="promo-pill-red">ประกันดึงคืน 100%</span>
@@ -364,17 +364,43 @@
     const FALLBACK_IMG = "https://placehold.co/640x480/0c0c12/ff1e38?text=PP+SHOP";
     const HOT_IMG_URL = "https://s1.imgbb.ws/file/storage-sv1/G4h0Aq.png";
     const NEW_MUSIC_URL = "https://files.catbox.moe/4s17ta.m4a";
+    const HERO_VIDEO_URL = "https://files.catbox.moe/3n646j.mov";
     const PAGE_SIZE = 32;
 
     (function setupHeroVideoStatus() {
       const vid = document.getElementById("heroVideo");
       const badge = document.getElementById("videoBadge");
       if (!vid || !badge) return;
+      vid.src = HERO_VIDEO_URL;
+      vid.loop = true;
+      vid.muted = true;
+      vid.defaultMuted = true;
+      vid.playsInline = true;
+
       const markPlaying = () => { badge.textContent = "กำลังเล่น..."; };
       const markFallback = () => { badge.textContent = "ภาพปกพร้อม"; };
+      const forcePlay = () => {
+        vid.loop = true;
+        vid.muted = true;
+        const p = vid.play?.();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      };
+
       vid.addEventListener("playing", markPlaying);
+      vid.addEventListener("canplay", forcePlay);
+      vid.addEventListener("ended", () => {
+        vid.currentTime = 0;
+        forcePlay();
+      });
       vid.addEventListener("error", markFallback);
-      vid.play?.().catch(markFallback);
+
+      forcePlay();
+      document.addEventListener("DOMContentLoaded", forcePlay, { once: true });
+      window.addEventListener("pageshow", forcePlay);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) forcePlay();
+      });
+      window.addEventListener("touchstart", forcePlay, { passive: true });
       setTimeout(() => { if (vid.paused || vid.readyState < 2) markFallback(); }, 4500);
     })();
 
