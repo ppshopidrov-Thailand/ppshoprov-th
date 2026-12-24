@@ -154,17 +154,12 @@
     .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; overflow-anchor: none; }
     .card-chase {
       position: relative; border-radius: 16px; padding: 2px;
-      overflow: visible; background: #18060b;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65), 0 0 14px rgba(255, 30, 56, 0.34);
+      overflow: visible;
+      background: linear-gradient(135deg, var(--red-glow) 0%, #7a0916 48%, var(--blue-glow) 100%);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65), 0 0 12px rgba(255, 30, 56, 0.25), 0 0 12px rgba(0, 157, 255, 0.22);
       content-visibility: auto; contain-intrinsic-size: 320px;
     }
-    .card-chase-bg { position: absolute; inset: 0; border-radius: 16px; overflow: hidden; pointer-events: none; z-index: 0; }
-    .card-chase-bg::before {
-      content: ""; position: absolute; inset: -140%;
-      background: conic-gradient(from 0deg, rgba(255, 30, 56, 0.92) 0deg, rgba(255, 145, 160, 0.72) 38deg, rgba(200, 16, 37, 0.22) 85deg, transparent 130deg, rgba(255, 30, 56, 0.78) 215deg, rgba(255, 120, 138, 0.48) 250deg, transparent 305deg, rgba(255, 30, 56, 0.92) 360deg);
-      animation: cardRedChase 5.5s linear infinite; pointer-events: none; will-change: transform;
-    }
-    @keyframes cardRedChase { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .card-chase-bg { display: none; }
     .card { position: relative; z-index: 1; height: 100%; background: linear-gradient(180deg, #14141d, #0b0b10); border-radius: 14px; overflow: visible; display: flex; flex-direction: column; }
 
     .hot-badge-static {
@@ -661,7 +656,6 @@
           grid.innerHTML = viewList.slice(0, renderedCount).map((it, idx) => buildCardHtml(it, idx)).join("");
           attachSentinel(grid);
         } else {
-          // อัปเดตเฉพาะปุ่มถูกใจโดยไม่ล้างรายการที่โหลดไปแล้ว
           grid.querySelectorAll(".fav-btn").forEach((btn) => {
             const m = btn.getAttribute("onclick")?.match(/toggleFav\('([^']+)'\)/);
             if (!m) return;
