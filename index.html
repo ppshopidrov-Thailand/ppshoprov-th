@@ -3,13 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
   <title>PP SHOP — Garena Rov ID คัดเกรดคุณภาพ 100%</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin />
   <link rel="preconnect" href="https://api.jsonbin.io" crossorigin />
   <link rel="preconnect" href="https://files.catbox.moe" crossorigin />
   <link rel="preconnect" href="https://i.postimg.cc" crossorigin />
@@ -224,6 +220,9 @@
     .buy-btn { position: relative; z-index: 1; width: 100%; padding: 7px 4px; border: none; border-radius: 8.5px; background: linear-gradient(135deg, var(--red-glow), var(--red-dark)); color: #fff; font-weight: 900; font-size: 11.5px; cursor: pointer; }
     .line-btn { position: relative; z-index: 1; width: 100%; padding: 7px 4px; border: none; border-radius: 8.5px; background: linear-gradient(135deg, var(--line), var(--line-dark)); color: #fff; font-weight: 900; font-size: 11.5px; cursor: pointer; }
 
+    .load-more-wrap { grid-column: 1 / -1; text-align: center; margin-top: 8px; }
+    .load-more-btn { padding: 11px 22px; border-radius: 999px; border: 1.5px solid var(--blue-glow); background: linear-gradient(135deg, #161826, #0b0c14); color: #fff; font-weight: 800; font-size: 13.5px; cursor: pointer; }
+
     .status-msg { grid-column: 1 / -1; text-align: center; padding: 36px 16px; color: var(--muted); background: var(--panel); border: 1px solid #331722; border-radius: 14px; }
     .bottom-bar-chase { position: fixed; left: 10px; bottom: calc(16px + env(safe-area-inset-bottom)); padding: 2px; border-radius: 999px; overflow: hidden; background: #14070b; z-index: 30; }
     .bottom-bar-chase::before { content: ""; position: absolute; inset: -320%; background: conic-gradient(from 0deg, var(--red-glow) 0deg, #ff9aa6 45deg, var(--blue-glow) 130deg, transparent 190deg, var(--line-glow) 265deg, #ffffff 310deg, transparent 360deg); animation: borderChase 2.6s linear infinite; will-change: transform; pointer-events: none; }
@@ -271,13 +270,13 @@
     </div>
   </header>
 
-  <audio id="bgMusic" src="https://files.catbox.moe/xrhgb6.m4a" loop preload="auto" playsinline></audio>
+  <audio id="bgMusic" src="https://files.catbox.moe/xrhgb6.m4a" loop preload="metadata" playsinline></audio>
   <button id="musicBtn" class="music-btn" type="button">🔇 เปิดเพลง</button>
   <div id="toast" class="toast">คัดลอกรหัสแล้ว</div>
 
   <main class="container">
     <section class="promo-banner">
-      <video id="heroVideo" class="bg-cover" src="https://files.catbox.moe/4oobgd.mp4" poster="https://i.postimg.cc/jSnpFfNn/IMG-0945.jpg" autoplay muted loop playsinline webkit-playsinline preload="auto"></video>
+      <video id="heroVideo" class="bg-cover" src="https://files.catbox.moe/4oobgd.mp4" poster="https://i.postimg.cc/jSnpFfNn/IMG-0945.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video>
       <div class="promo-inner">
         <div class="promo-top-row">
           <span class="promo-top-tag">เช็กสต็อกสด 24 ชม.</span>
@@ -305,7 +304,7 @@
         <p class="subtitle">ไอดีสะอาดทุกตัว ! มีประกันหลังการขาย ปลอดภัยอย่างแน่นอน</p>
       </div>
       <div class="hero-side-art" aria-hidden="true">
-        <img src="https://s1.imgbb.ws/file/storage-sv1/G4eqqx.png" alt="Rank 10 Badge" decoding="sync" referrerpolicy="no-referrer" />
+        <img src="https://s1.imgbb.ws/file/storage-sv1/G4eqqx.png" alt="Rank 10 Badge" decoding="async" referrerpolicy="no-referrer" />
       </div>
     </div>
 
@@ -362,7 +361,6 @@
   <script>
     const BIN_ID = "6b2bc4b920bef432c7414d1f";
     const STOCK_FILES = [
-      "https://raw.githubusercontent.com/ppshopidrov-Thailand/ppshoprov-th/main/ppshop-stock-backup-2026-12-23%205.json",
       "./ppshop-stock-backup-2026-12-23%205.json",
       "./stock.json"
     ];
@@ -372,6 +370,7 @@
     const FALLBACK_IMG = "https://placehold.co/640x480/0c0c12/ff1e38?text=PP+SHOP";
     const HOT_IMG_URL = "https://s1.imgbb.ws/file/storage-sv1/G4h0Aq.png";
     const NEW_MUSIC_URL = "https://files.catbox.moe/xrhgb6.m4a";
+    const PAGE_SIZE = 24;
 
     (function setupHeroVideoStatus() {
       const vid = document.getElementById("heroVideo");
@@ -391,30 +390,18 @@
       if (!audio || !btn) return;
       const trackUrl = (NEW_MUSIC_URL && NEW_MUSIC_URL.trim()) || audio.currentSrc || audio.src;
       if (trackUrl && audio.src !== trackUrl) audio.src = trackUrl;
-      audio.preload = "auto";
       audio.volume = 0.45;
       audio.muted = false;
-      audio.load();
 
-      let unlocked = false;
       let starting = false;
-
       const syncLabel = () => { btn.textContent = audio.paused ? "🔇 เปิดเพลง" : "🔊 ปิดเพลง"; };
-      const cleanupUnlock = () => {
-        document.removeEventListener("pointerdown", unlockAndPlay, true);
-        document.removeEventListener("touchstart", unlockAndPlay, true);
-        document.removeEventListener("click", unlockAndPlay, true);
-      };
 
       async function startPlayback() {
         if (starting) return;
         starting = true;
         try {
-          if (audio.readyState === 0) audio.load();
           audio.muted = false;
           await audio.play();
-          unlocked = true;
-          cleanupUnlock();
         } catch (_) {
         } finally {
           starting = false;
@@ -422,12 +409,7 @@
         }
       }
 
-      function unlockAndPlay() {
-        if (!audio.paused || unlocked) return;
-        startPlayback();
-      }
-
-      audio.addEventListener("play", () => { unlocked = true; syncLabel(); });
+      audio.addEventListener("play", syncLabel);
       audio.addEventListener("pause", syncLabel);
       audio.addEventListener("error", () => { btn.textContent = "🔇 เพลงไม่พร้อม"; });
 
@@ -441,18 +423,25 @@
         startPlayback();
       });
 
-      document.addEventListener("pointerdown", unlockAndPlay, { capture: true, passive: true });
-      document.addEventListener("touchstart", unlockAndPlay, { capture: true, passive: true });
-      document.addEventListener("click", unlockAndPlay, { capture: true, passive: true });
-
       syncLabel();
-      startPlayback();
     })();
 
-    let items = []; let viewList = []; let lbIndex = 0; let activeCat = "all"; let query = "";
+    let items = [];
+    let viewList = [];
+    let visibleLimit = PAGE_SIZE;
+    let lbIndex = 0;
+    let activeCat = "all";
+    let query = "";
     let favs = JSON.parse(localStorage.getItem("ppshop_favs") || "[]");
     let toastTimer = null;
-    let lastStockSignature = "";
+    let isScrolling = false;
+    let scrollTimer = null;
+
+    window.addEventListener("scroll", () => {
+      isScrolling = true;
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => { isScrolling = false; }, 1200);
+    }, { passive: true });
 
     function normalizeStoreItem(raw) {
       if (!raw || typeof raw !== "object") return raw;
@@ -472,16 +461,8 @@
       const createdAt = Number(raw.createdAt || 0);
       const isNew = raw.isNew !== undefined ? raw.isNew : (!sold && createdAt > 0 && (Date.now() - createdAt) <= 5 * 24 * 60 * 60 * 1000);
       return {
-        ...raw,
-        code,
-        title,
-        category,
-        categories: cats,
-        status: security,
-        sold,
-        soldOut: sold,
-        stockStatus: sold ? "sold" : "available",
-        isNew
+        ...raw, code, title, category, categories: cats, status: security,
+        sold, soldOut: sold, stockStatus: sold ? "sold" : "available", isNew
       };
     }
 
@@ -530,13 +511,14 @@
     }
 
     function saveFavs() { localStorage.setItem("ppshop_favs", JSON.stringify(favs)); document.getElementById("favCount").textContent = favs.length; }
-    window.toggleFav = function (code) { favs = favs.includes(code) ? favs.filter((x) => x !== code) : [...favs, code]; saveFavs(); render(); };
+    window.toggleFav = function (code) { favs = favs.includes(code) ? favs.filter((x) => x !== code) : [...favs, code]; saveFavs(); render(false); };
     window.orderItemByCode = async function (code, channel = "page") {
       const targetUrl = channel === "line" ? LINE_URL : PAGE_URL;
       try { await navigator.clipboard?.writeText("สนใจไอดี " + code); } catch (_) {}
       showToast("คัดลอกรหัส " + code + " แล้ว");
       window.open(targetUrl, "_blank", "noopener");
     };
+    window.loadMoreCards = function () { visibleLimit += PAGE_SIZE; render(false); };
 
     const lb = document.getElementById("lightbox"); const lbImg = document.getElementById("lbImg");
     function updateLightbox() {
@@ -555,8 +537,9 @@
     document.getElementById("lbPrev").onclick = () => { lbIndex = (lbIndex - 1 + viewList.length) % viewList.length; updateLightbox(); };
     document.getElementById("lbNext").onclick = () => { lbIndex = (lbIndex + 1) % viewList.length; updateLightbox(); };
 
-    function render() {
+    function render(resetLimit = true) {
       const grid = document.getElementById("grid");
+      if (resetLimit) visibleLimit = PAGE_SIZE;
       try {
         const q = query.trim().toLowerCase();
         viewList = items.filter((it) => {
@@ -577,7 +560,8 @@
 
         if (!viewList.length) { grid.innerHTML = '<div class="status-msg">ไม่พบรายการไอดีในหมวดนี้</div>'; return; }
 
-        grid.innerHTML = viewList.map((it, pos) => {
+        const slice = viewList.slice(0, visibleLimit);
+        const cardsHtml = slice.map((it, pos) => {
           const code = String(it.code || it.id || "#PP");
           const safeCode = code.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
           const title = stripDuplicateLeadingCode(code, it.title || it.name);
@@ -590,8 +574,8 @@
           const soldOut = isSoldOutItem(it);
           const soldCount = formatSoldCount(it.soldCount ?? it.sold);
           const stockNum = soldOut ? 0 : Math.max(1, Number(it.stock || it.quantity || 1));
-          const imgAttr = pos < 4 ? 'loading="eager" decoding="sync"' : 'loading="lazy" decoding="async"';
-          const hotHtml = isHotItem(it) ? `<div class="hot-badge-static" aria-label="HOT"><img src="${HOT_IMG_URL}" alt="HOT" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none';" /></div>` : "";
+          const imgAttr = pos < 4 ? 'loading="eager" decoding="async"' : 'loading="lazy" decoding="async"';
+          const hotHtml = isHotItem(it) ? `<div class="hot-badge-static" aria-label="HOT"><img src="${HOT_IMG_URL}" alt="HOT" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none';" /></div>` : "";
 
           return `
             <div class="card-chase">
@@ -622,6 +606,13 @@
             </div>
           `;
         }).join("");
+
+        const remain = viewList.length - slice.length;
+        const moreBtnHtml = remain > 0
+          ? `<div class="load-more-wrap"><button class="load-more-btn" type="button" onclick="loadMoreCards()">โหลดเพิ่มอีก (เหลือ ${remain} ไอดี)</button></div>`
+          : "";
+
+        grid.innerHTML = cardsHtml + moreBtnHtml;
       } catch (err) {
         grid.innerHTML = '<div class="status-msg">เกิดข้อผิดพลาดในการแสดงผล: ' + (err?.message || err) + '</div>';
       }
@@ -635,30 +626,19 @@
     }
 
     async function loadItems(silent = false) {
+      if (silent && isScrolling) return;
       let lastErr = null;
-      const stamp = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
       for (const filePath of STOCK_FILES) {
         try {
           const sep = filePath.includes("?") ? "&" : "?";
-          const res = await fetch(`${filePath}${sep}v=${stamp}`, {
-            cache: "no-store",
-            headers: {
-              "Cache-Control": "no-cache, no-store, must-revalidate",
-              "Pragma": "no-cache"
-            }
-          });
+          const res = await fetch(`${filePath}${sep}t=${Date.now()}`, { cache: "no-store" });
           if (!res.ok) throw new Error("HTTP " + res.status);
           const data = await res.json();
           const rawList = extractRawList(data);
           if (!rawList) throw new Error("รูปแบบ JSON ไม่ถูกต้อง");
-          const normalized = rawList.map(normalizeStoreItem);
-          const sig = normalized.map((x) => `${x.code}|${x.price}|${x.sold ? 1 : 0}|${x.title}`).join(";");
-          items = normalized;
-          if (sig !== lastStockSignature || !silent) {
-            lastStockSignature = sig;
-            render();
-          }
+          items = rawList.map(normalizeStoreItem);
+          render(false);
           return;
         } catch (err) {
           lastErr = err;
@@ -668,18 +648,13 @@
       if (READ_MASTER_KEY) {
         try {
           const headers = { "X-Bin-Meta": "false", "X-Master-Key": READ_MASTER_KEY };
-          const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest?v=${stamp}`, { cache: "no-store", headers });
+          const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest?t=${Date.now()}`, { cache: "no-store", headers });
           if (!res.ok) throw new Error("HTTP " + res.status);
           const data = await res.json();
           const rawList = extractRawList(data);
           if (!rawList) throw new Error("รูปแบบ JSON ไม่ถูกต้อง");
-          const normalized = rawList.map(normalizeStoreItem);
-          const sig = normalized.map((x) => `${x.code}|${x.price}|${x.sold ? 1 : 0}|${x.title}`).join(";");
-          items = normalized;
-          if (sig !== lastStockSignature || !silent) {
-            lastStockSignature = sig;
-            render();
-          }
+          items = rawList.map(normalizeStoreItem);
+          render(false);
           return;
         } catch (err) {
           lastErr = err;
@@ -696,17 +671,14 @@
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab").forEach((b) => { b.classList.remove("active"); b.closest(".tab-chase")?.classList.remove("active"); });
         btn.classList.add("active"); btn.closest(".tab-chase")?.classList.add("active");
-        activeCat = btn.dataset.cat; render();
+        activeCat = btn.dataset.cat; render(true);
       });
     });
     document.getElementById("favTabBtn").addEventListener("click", () => { document.querySelector('.tab[data-cat="fav"]')?.click(); });
-    document.getElementById("searchInput").addEventListener("input", (e) => { query = e.target.value; render(); });
+    document.getElementById("searchInput").addEventListener("input", (e) => { query = e.target.value; render(true); });
 
     saveFavs();
     loadItems(false);
-    setInterval(() => loadItems(true), 45000);
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) loadItems(true); });
-    window.addEventListener("pageshow", () => loadItems(true));
   </script>
 </body>
 </html>
