@@ -151,7 +151,7 @@
     .tab { position: relative; z-index: 1; flex-shrink: 0; padding: 6px 11px; border-radius: 9px; border: none; background: var(--panel); color: var(--text); font-weight: 700; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
     .tab.active { background: linear-gradient(135deg, var(--red), var(--red-dark)); color: #fff; }
 
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; overflow-anchor: none; }
     .card-chase {
       position: relative; border-radius: 16px; padding: 2px;
       overflow: visible; background: #18060b;
@@ -370,7 +370,6 @@
     const HOT_IMG_URL = "https://s1.imgbb.ws/file/storage-sv1/G4h0Aq.png";
     const NEW_MUSIC_URL = "https://files.catbox.moe/4s17ta.m4a";
     const PAGE_SIZE = 32;
-    const WINDOW_BACK = 24;
 
     (function setupHeroVideoStatus() {
       const vid = document.getElementById("heroVideo");
@@ -441,8 +440,7 @@
 
     let items = [];
     let viewList = [];
-    let renderStart = 0;
-    let renderEnd = PAGE_SIZE;
+    let renderedCount = 0;
     let lbIndex = 0;
     let activeCat = "all";
     let query = "";
@@ -527,7 +525,11 @@
     }
 
     function saveFavs() { localStorage.setItem("ppshop_favs", JSON.stringify(favs)); document.getElementById("favCount").textContent = favs.length; }
-    window.toggleFav = function (code) { favs = favs.includes(code) ? favs.filter((x) => x !== code) : [...favs, code]; saveFavs(); render(false); };
+    window.toggleFav = function (code) {
+      favs = favs.includes(code) ? favs.filter((x) => x !== code) : [...favs, code];
+      saveFavs();
+      render(false);
+    };
     window.orderItemByCode = async function (code, channel = "page") {
       const targetUrl = channel === "line" ? LINE_URL : PAGE_URL;
       try { await navigator.clipboard?.writeText("สนใจไอดี " + code); } catch (_) {}
@@ -600,37 +602,30 @@
 
     function attachSentinel(grid) {
       if (sentinelObserver) sentinelObserver.disconnect();
-      if (renderEnd >= viewList.length) return;
+      if (renderedCount >= viewList.length) return;
       const sentinel = document.createElement("div");
       sentinel.className = "scroll-sentinel";
       grid.appendChild(sentinel);
 
       sentinelObserver = new IntersectionObserver((entries) => {
-        if (!entries[0]?.isIntersecting || loadingChunk || renderEnd >= viewList.length) return;
+        if (!entries[0]?.isIntersecting || loadingChunk || renderedCount >= viewList.length) return;
         loadingChunk = true;
         requestAnimationFrame(() => {
-          const prevEnd = renderEnd;
-          renderEnd = Math.min(viewList.length, renderEnd + PAGE_SIZE);
-          // คืนแรมการ์ดชุดเก่าที่ห่างออกไปเกิน WINDOW_BACK เพื่อลดโอกาส Safari เด้ง
-          if (renderEnd - renderStart > PAGE_SIZE + WINDOW_BACK) {
-            renderStart = renderEnd - (PAGE_SIZE + WINDOW_BACK);
-            render(false);
-            loadingChunk = false;
-            return;
-          }
-          const chunk = viewList.slice(prevEnd, renderEnd).map((it, i) => buildCardHtml(it, prevEnd + i)).join("");
+          const prevCount = renderedCount;
+          renderedCount = Math.min(viewList.length, renderedCount + PAGE_SIZE);
+          const chunk = viewList.slice(prevCount, renderedCount).map((it, i) => buildCardHtml(it, prevCount + i)).join("");
           sentinel.insertAdjacentHTML("beforebegin", chunk);
-          if (renderEnd >= viewList.length) {
+          if (renderedCount >= viewList.length) {
             sentinel.remove();
             sentinelObserver?.disconnect();
           }
           loadingChunk = false;
         });
-      }, { rootMargin: "420px 0px" });
+      }, { rootMargin: "500px 0px" });
       sentinelObserver.observe(sentinel);
     }
 
-    function render(resetWindow = true) {
+    function render(resetList = true) {
       const grid = document.getElementById("grid");
       try {
         const q = query.trim().toLowerCase();
@@ -652,20 +647,28 @@
 
         if (!viewList.length) {
           sentinelObserver?.disconnect();
+          renderedCount = 0;
           grid.innerHTML = '<div class="status-msg">ไม่พบรายการไอดีในหมวดนี้</div>';
           return;
         }
 
-        if (resetWindow) {
-          renderStart = 0;
-          renderEnd = Math.min(viewList.length, PAGE_SIZE);
+        if (resetList) {
+          renderedCount = Math.min(viewList.length, PAGE_SIZE);
+          grid.innerHTML = viewList.slice(0, renderedCount).map((it, idx) => buildCardHtml(it, idx)).join("");
+          attachSentinel(grid);
+        } else if (renderedCount === 0) {
+          renderedCount = Math.min(viewList.length, PAGE_SIZE);
+          grid.innerHTML = viewList.slice(0, renderedCount).map((it, idx) => buildCardHtml(it, idx)).join("");
+          attachSentinel(grid);
         } else {
-          renderEnd = Math.min(viewList.length, Math.max(renderEnd, PAGE_SIZE));
+          // อัปเดตเฉพาะปุ่มถูกใจโดยไม่ล้างรายการที่โหลดไปแล้ว
+          grid.querySelectorAll(".fav-btn").forEach((btn) => {
+            const m = btn.getAttribute("onclick")?.match(/toggleFav\('([^']+)'\)/);
+            if (!m) return;
+            const c = m[1].replace(/\\'/g, "'").replace(/\\\\/g, "\\");
+            btn.classList.toggle("active", favs.includes(c));
+          });
         }
-
-        const slice = viewList.slice(renderStart, renderEnd);
-        grid.innerHTML = slice.map((it, idx) => buildCardHtml(it, renderStart + idx)).join("");
-        attachSentinel(grid);
       } catch (err) {
         grid.innerHTML = '<div class="status-msg">เกิดข้อผิดพลาดในการแสดงผล: ' + (err?.message || err) + '</div>';
       }
@@ -691,7 +694,7 @@
           const rawList = extractRawList(data);
           if (!rawList) throw new Error("รูปแบบ JSON ไม่ถูกต้อง");
           items = rawList.map(normalizeStoreItem);
-          render(false);
+          render(true);
           return;
         } catch (err) {
           lastErr = err;
@@ -707,7 +710,7 @@
           const rawList = extractRawList(data);
           if (!rawList) throw new Error("รูปแบบ JSON ไม่ถูกต้อง");
           items = rawList.map(normalizeStoreItem);
-          render(false);
+          render(true);
           return;
         } catch (err) {
           lastErr = err;
