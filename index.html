@@ -36,7 +36,7 @@
         radial-gradient(circle at 12% 18%, rgba(200, 16, 37, 0.22), transparent 42%),
         var(--bg);
       color: var(--text);
-      padding-bottom: calc(192px + env(safe-area-inset-bottom));
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
     }
     a { color: inherit; text-decoration: none; }
 
@@ -218,13 +218,48 @@
 
     .scroll-sentinel { grid-column: 1 / -1; height: 24px; }
     .status-msg { grid-column: 1 / -1; text-align: center; padding: 36px 16px; color: var(--muted); background: var(--panel); border: 1px solid #331722; border-radius: 14px; }
-    .bottom-bar-chase { position: fixed; left: 10px; bottom: calc(16px + env(safe-area-inset-bottom)); padding: 2px; border-radius: 999px; overflow: hidden; background: #14070b; z-index: 30; }
-    .bottom-bar-chase::before { content: ""; position: absolute; inset: -320%; background: conic-gradient(from 0deg, var(--red-glow) 0deg, #ff9aa6 45deg, var(--blue-glow) 130deg, transparent 190deg, var(--line-glow) 265deg, #ffffff 310deg, transparent 360deg); animation: borderChase 2.6s linear infinite; will-change: transform; pointer-events: none; }
-    .bottom-bar { position: relative; z-index: 1; display: flex; align-items: center; gap: 5px; background: rgba(10, 10, 15, 0.97); padding: 5px 9px; border-radius: 999px; }
-    .bottom-bar button, .bottom-bar a { position: relative; z-index: 1; background: transparent; border: none; color: var(--text); font-weight: 800; font-size: 12px; cursor: pointer; padding: 3px 6px; white-space: nowrap; }
-    .bottom-bar a.fb-link { color: var(--blue-glow); }
-    .bottom-bar a.line-link { position: relative; z-index: 1; background: linear-gradient(135deg, var(--line), var(--line-dark)); color: #fff; border-radius: 999px; padding: 3px 9px; }
-    .music-btn { position: fixed; right: 10px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 35; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--blue-glow); background: rgba(10, 12, 20, 0.96); color: #fff; font-weight: 800; font-size: 12px; cursor: pointer; }
+
+    .bottom-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 35;
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+      background: rgba(6, 7, 12, 0.96);
+      border-top: 1px solid rgba(255, 30, 56, 0.45);
+      backdrop-filter: blur(10px);
+    }
+    .bottom-dock-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .bottom-dock-inner button,
+    .bottom-dock-inner a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 36px;
+      padding: 0 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 182, 255, 0.45);
+      background: rgba(14, 16, 26, 0.96);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 11.5px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .bottom-dock-inner a.fb-link { color: var(--blue-glow); }
+    .bottom-dock-inner a.line-link {
+      border-color: rgba(140, 255, 184, 0.7);
+      background: linear-gradient(135deg, var(--line), var(--line-dark));
+      color: #fff;
+    }
+
     .toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%) translateY(-10px); background: rgba(10, 12, 20, 0.96); color: #fff; border: 1px solid var(--blue-glow); border-radius: 999px; padding: 9px 16px; font-size: 13px; font-weight: 800; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 60; }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -260,12 +295,11 @@
     </div>
     <div class="top-actions">
       <span class="line-chase-pill"><a class="btn-line-top" href="https://line.me/ti/p/FErG8nqNPz">💬 ทัก LINE</a></span>
-      <span class="red-chase-pill"><a class="btn-contact" href="https://www.facebook.com/share/1TiGML1DLf/?mibextid=wwXIfr" target="_blank" rel="noopener">ติดต่อเพจ</a></span>
+      <span class="red-chase-pill"><a class="btn-contact" href="https://www.facebook.com/p/PPShop-IDRov-61582488011483/" target="_blank" rel="noopener">ติดต่อเพจ</a></span>
     </div>
   </header>
 
   <audio id="bgMusic" src="https://files.catbox.moe/4s17ta.m4a" loop preload="metadata" playsinline></audio>
-  <button id="musicBtn" class="music-btn" type="button">🔇 เปิดเพลง</button>
   <div id="toast" class="toast">คัดลอกรหัสแล้ว</div>
 
   <main class="container">
@@ -319,11 +353,12 @@
     <div id="grid" class="grid"><div class="status-msg">กำลังโหลดรายการไอดีล่าสุด...</div></div>
   </main>
 
-  <div class="bottom-bar-chase">
-    <nav class="bottom-bar">
+  <div class="bottom-dock">
+    <nav class="bottom-dock-inner" aria-label="เมนูลัดด้านล่าง">
       <button id="favTabBtn" type="button">รายการโปรด</button>
-      <a class="fb-link" href="https://www.facebook.com/share/1TiGML1DLf/?mibextid=wwXIfr" target="_blank" rel="noopener">เพจร้าน</a>
-      <span class="line-chase-pill"><a class="line-link" href="https://line.me/ti/p/FErG8nqNPz">💬 ทัก LINE</a></span>
+      <a class="fb-link" href="https://www.facebook.com/p/PPShop-IDRov-61582488011483/" target="_blank" rel="noopener">เพจร้าน</a>
+      <a class="line-link" href="https://line.me/ti/p/FErG8nqNPz">💬 ทัก LINE</a>
+      <button id="dockMusicBtn" type="button">🔇 เปิดเพลง</button>
     </nav>
   </div>
 
@@ -359,7 +394,8 @@
       "./stock.json"
     ];
     const READ_MASTER_KEY = localStorage.getItem("ppshop_store_read_key") || "";
-    const PAGE_URL = "https://www.facebook.com/share/1TiGML1DLf/?mibextid=wwXIfr";
+    const FB_PAGE_ID = "61582488011483";
+    const PAGE_URL = "https://www.facebook.com/p/PPShop-IDRov-61582488011483/";
     const LINE_URL = "https://line.me/ti/p/FErG8nqNPz";
     const FALLBACK_IMG = "https://placehold.co/640x480/0c0c12/ff1e38?text=PP+SHOP";
     const HOT_IMG_URL = "https://s1.imgbb.ws/file/storage-sv1/G4h0Aq.png";
@@ -406,7 +442,7 @@
 
     (function setupBgMusic() {
       const audio = document.getElementById("bgMusic");
-      const btn = document.getElementById("musicBtn");
+      const btn = document.getElementById("dockMusicBtn");
       if (!audio || !btn) return;
       const trackUrl = (NEW_MUSIC_URL && NEW_MUSIC_URL.trim()) || audio.currentSrc || audio.src;
       if (trackUrl && audio.src !== trackUrl) audio.src = trackUrl;
@@ -510,6 +546,15 @@
       return t || "ไอดี RoV";
     }
 
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
     function showToast(msg) {
       const t = document.getElementById("toast");
       if (!t) return;
@@ -545,6 +590,37 @@
       return true;
     }
 
+    function findItemByCode(code) {
+      const target = String(code || "").trim();
+      return items.find((it) => String(it.code || it.id || "").trim() === target) || null;
+    }
+
+    function buildOrderMessage(item, fallbackCode = "#PP") {
+      const rawCode = String(item?.code || item?.id || fallbackCode || "#PP").trim();
+      const formattedCode = rawCode.startsWith("#") ? rawCode : `#${rawCode}`;
+      const tier = String(item?.tier || item?.category || item?.cat || "").trim();
+      const heroes = Number(item?.heroes ?? item?.hero ?? 0);
+      const skins = Number(item?.skins ?? item?.skin ?? 0);
+      const titleClean = stripDuplicateLeadingCode(rawCode, item?.title || item?.name || "");
+      const specParts = [];
+      if (tier && tier.toLowerCase() !== "rov") specParts.push(tier);
+      if (heroes > 0 || skins > 0) {
+        specParts.push([heroes > 0 ? `HERO ${heroes}` : "", skins > 0 ? `SKIN ${skins}` : ""].filter(Boolean).join(" "));
+      } else if (titleClean && titleClean !== "ไอดี RoV") {
+        specParts.push(titleClean);
+      }
+      const spec = specParts.join(" / ");
+      const numericPrice = Number(String(item?.price || 0).replace(/[^0-9.]/g, ""));
+      const priceText = Number.isFinite(numericPrice) ? numericPrice.toLocaleString("th-TH") : "0";
+
+      return `สนใจสั่งซื้อรหัส ${formattedCode}${spec ? ` (${spec})` : ""} ราคา ${priceText} บาท ครับ ขอทราบรูปแบบการโอน/ผ่อนและประกันด้วยครับ`;
+    }
+
+    function getOrderMessengerUrl(item, fallbackCode = "#PP") {
+      const msg = buildOrderMessage(item, fallbackCode);
+      return `https://m.me/${FB_PAGE_ID}?text=${encodeURIComponent(msg)}`;
+    }
+
     function saveFavs() { localStorage.setItem("ppshop_favs", JSON.stringify(favs)); document.getElementById("favCount").textContent = favs.length; }
     window.toggleFav = function (code) {
       favs = favs.includes(code) ? favs.filter((x) => x !== code) : [...favs, code];
@@ -552,9 +628,11 @@
       render(false);
     };
     window.orderItemByCode = async function (code, channel = "page") {
-      const targetUrl = channel === "line" ? LINE_URL : PAGE_URL;
-      try { await navigator.clipboard?.writeText("สนใจไอดี " + code); } catch (_) {}
-      showToast("คัดลอกรหัส " + code + " แล้ว");
+      const item = findItemByCode(code) || viewList[lbIndex] || { code };
+      const orderMsg = buildOrderMessage(item, code);
+      const targetUrl = channel === "line" ? LINE_URL : getOrderMessengerUrl(item, code);
+      try { await navigator.clipboard?.writeText(orderMsg); } catch (_) {}
+      showToast(channel === "line" ? "คัดลอกข้อความรหัส " + code + " แล้ว" : "กำลังเปิดแชตเพจพร้อมข้อความรหัส " + code);
       window.open(targetUrl, "_blank", "noopener");
     };
 
@@ -579,11 +657,13 @@
       const code = String(it.code || it.id || "#PP");
       const safeCode = code.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
       const title = stripDuplicateLeadingCode(code, it.title || it.name);
-      const cat = String(it.category || it.cat || "rov");
-      const status = String(it.status || "Garena สะอาด");
+      const safeTitle = escapeHtml(title);
+      const safeCodeHtml = escapeHtml(code);
+      const cat = escapeHtml(String(it.category || it.cat || "rov"));
+      const status = escapeHtml(String(it.status || "Garena สะอาด"));
       const price = formatMoney(it.price);
       const oldPrice = it.oldPrice ? formatMoney(it.oldPrice) : "";
-      const img = it.image || it.img || FALLBACK_IMG;
+      const img = escapeHtml(it.image || it.img || FALLBACK_IMG);
       const isFav = favs.includes(code);
       const soldOut = isSoldOutItem(it);
       const soldCount = formatSoldCount(it.soldCount ?? it.sold);
@@ -597,7 +677,7 @@
           <article class="card ${soldOut ? "is-sold" : ""}">
             ${hotHtml}
             <div class="img-wrap" onclick="openLightbox(${pos})">
-              <img ${imgAttr} src="${img}" alt="${title}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" />
+              <img ${imgAttr} src="${img}" alt="${safeTitle}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" />
               ${soldOut ? '<span class="sold-out-stamp">Sold Out</span>' : ''}
               <span class="tag-right ${soldOut ? "sold" : ""}">${soldOut ? "Sold Out" : "ส่งทันที"}</span>
               <button class="fav-btn ${isFav ? "active" : ""}" type="button" onclick="event.stopPropagation();toggleFav('${safeCode}')">♥</button>
@@ -605,7 +685,7 @@
             <div class="body">
               <div class="top-meta-row"><span class="cat-chip">${cat}</span><span class="price">${price}</span></div>
               ${oldPrice ? `<div class="old-price">${oldPrice}</div>` : ''}
-              <div class="title">${code} ${title}</div>
+              <div class="title">${safeCodeHtml} ${safeTitle}</div>
               <span class="sec-badge">🔒 ${status}</span>
               <div class="foot-row">
                 <span>สต็อก ${stockNum}</span>
@@ -690,7 +770,7 @@
           });
         }
       } catch (err) {
-        grid.innerHTML = '<div class="status-msg">เกิดข้อผิดพลาดในการแสดงผล: ' + (err?.message || err) + '</div>';
+        grid.innerHTML = '<div class="status-msg">เกิดข้อผิดพลาดในการแสดงผล: ' + escapeHtml(err?.message || err) + '</div>';
       }
     }
 
@@ -739,7 +819,7 @@
 
       if (!items.length) {
         document.getElementById("grid").innerHTML =
-          '<div class="status-msg">โหลดรายการไอดีไม่สำเร็จ (' + (lastErr?.message || lastErr || "ไม่พบไฟล์สต็อก") + ')</div>';
+          '<div class="status-msg">โหลดรายการไอดีไม่สำเร็จ (' + escapeHtml(lastErr?.message || lastErr || "ไม่พบไฟล์สต็อก") + ')</div>';
       }
     }
 
