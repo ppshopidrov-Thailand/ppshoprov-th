@@ -36,7 +36,7 @@
         radial-gradient(circle at 12% 18%, rgba(200, 16, 37, 0.22), transparent 42%),
         var(--bg);
       color: var(--text);
-      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      padding-bottom: calc(74px + env(safe-area-inset-bottom));
     }
     a { color: inherit; text-decoration: none; }
 
@@ -219,15 +219,16 @@
     .scroll-sentinel { grid-column: 1 / -1; height: 24px; }
     .status-msg { grid-column: 1 / -1; text-align: center; padding: 36px 16px; color: var(--muted); background: var(--panel); border: 1px solid #331722; border-radius: 14px; }
 
+    /* แถบล่างชิดขอบ ขนาดกะชับ + ไฟวิ่งแดง-น้ำเงินบางๆ ทุกปุ่ม */
     .bottom-dock {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
       z-index: 35;
-      padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
-      background: rgba(6, 7, 12, 0.96);
-      border-top: 1px solid rgba(255, 30, 56, 0.45);
+      padding: 5px 7px calc(6px + env(safe-area-inset-bottom));
+      background: rgba(6, 7, 12, 0.95);
+      border-top: 1px solid rgba(56, 182, 255, 0.25);
       backdrop-filter: blur(10px);
     }
     .bottom-dock-inner {
@@ -235,27 +236,61 @@
       margin: 0 auto;
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
+      gap: 5px;
     }
-    .bottom-dock-inner button,
-    .bottom-dock-inner a {
+    .dock-chase {
+      position: relative;
+      display: flex;
+      padding: 1.25px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #0a0c14;
+      box-shadow: 0 0 8px rgba(255, 30, 56, 0.16), 0 0 8px rgba(56, 182, 255, 0.16);
+    }
+    .dock-chase::before {
+      content: "";
+      position: absolute;
+      inset: -260%;
+      background: conic-gradient(
+        from 0deg,
+        rgba(255, 30, 56, 0.9) 0deg,
+        rgba(255, 30, 56, 0.15) 70deg,
+        rgba(56, 182, 255, 0.95) 180deg,
+        rgba(56, 182, 255, 0.15) 250deg,
+        rgba(255, 30, 56, 0.9) 360deg
+      );
+      animation: borderChase 3.6s linear infinite;
+      will-change: transform;
+      pointer-events: none;
+    }
+    .dock-chase.alt::before {
+      animation-direction: reverse;
+      animation-duration: 4.1s;
+    }
+    .dock-chase button,
+    .dock-chase a {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 31px;
+      padding: 0 5px;
       display: flex;
       align-items: center;
       justify-content: center;
-      height: 36px;
-      padding: 0 6px;
       border-radius: 999px;
-      border: 1px solid rgba(56, 182, 255, 0.45);
-      background: rgba(14, 16, 26, 0.96);
+      border: none;
+      background: rgba(12, 14, 22, 0.97);
       color: var(--text);
       font-weight: 800;
-      font-size: 11.5px;
+      font-size: 11px;
+      letter-spacing: 0.1px;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       cursor: pointer;
     }
-    .bottom-dock-inner a.fb-link { color: var(--blue-glow); }
-    .bottom-dock-inner a.line-link {
-      border-color: rgba(140, 255, 184, 0.7);
+    .dock-chase a.fb-link { color: #7fd2ff; }
+    .dock-chase a.line-link {
       background: linear-gradient(135deg, var(--line), var(--line-dark));
       color: #fff;
     }
@@ -299,7 +334,7 @@
     </div>
   </header>
 
-  <audio id="bgMusic" src="https://files.catbox.moe/4s17ta.m4a" loop preload="metadata" playsinline></audio>
+  <audio id="bgMusic" src="https://files.catbox.moe/4s17ta.m4a" loop preload="auto" playsinline></audio>
   <div id="toast" class="toast">คัดลอกรหัสแล้ว</div>
 
   <main class="container">
@@ -355,10 +390,10 @@
 
   <div class="bottom-dock">
     <nav class="bottom-dock-inner" aria-label="เมนูลัดด้านล่าง">
-      <button id="favTabBtn" type="button">รายการโปรด</button>
-      <a class="fb-link" href="https://www.facebook.com/p/PPShop-IDRov-61582488011483/" target="_blank" rel="noopener">เพจร้าน</a>
-      <a class="line-link" href="https://line.me/ti/p/FErG8nqNPz">💬 ทัก LINE</a>
-      <button id="dockMusicBtn" type="button">🔇 เปิดเพลง</button>
+      <span class="dock-chase"><button id="favTabBtn" type="button">รายการโปรด</button></span>
+      <span class="dock-chase alt"><a class="fb-link" href="https://www.facebook.com/p/PPShop-IDRov-61582488011483/" target="_blank" rel="noopener">เพจร้าน</a></span>
+      <span class="dock-chase"><a class="line-link" href="https://line.me/ti/p/FErG8nqNPz">💬 ทัก LINE</a></span>
+      <span class="dock-chase alt"><button id="dockMusicBtn" type="button">🔇 เปิดเพลง</button></span>
     </nav>
   </div>
 
@@ -444,54 +479,86 @@
       const audio = document.getElementById("bgMusic");
       const btn = document.getElementById("dockMusicBtn");
       if (!audio || !btn) return;
+
       const trackUrl = (NEW_MUSIC_URL && NEW_MUSIC_URL.trim()) || audio.currentSrc || audio.src;
-      if (trackUrl && audio.src !== trackUrl) audio.src = trackUrl;
+      if (trackUrl && audio.getAttribute("src") !== trackUrl) {
+        audio.src = trackUrl;
+      }
+      audio.preload = "auto";
       audio.volume = 0.45;
       audio.muted = false;
 
-      let unlocked = false;
-      let starting = false;
-      const syncLabel = () => { btn.textContent = audio.paused ? "🔇 เปิดเพลง" : "🔊 ปิดเพลง"; };
+      let userMuted = false;
+      let gestureUnlocked = false;
+      let isPlayingAttempt = false;
+
+      const syncLabel = () => {
+        btn.textContent = audio.paused ? "🔇 เปิดเพลง" : "🔊 ปิดเพลง";
+      };
 
       function removeUnlockListeners() {
-        window.removeEventListener("touchstart", handleFirstInteraction, true);
-        window.removeEventListener("pointerdown", handleFirstInteraction, true);
-        window.removeEventListener("click", handleFirstInteraction, true);
+        document.removeEventListener("pointerdown", onFirstTouch, true);
+        document.removeEventListener("touchend", onFirstTouch, true);
+        document.removeEventListener("click", onFirstTouch, true);
       }
 
-      async function startPlayback() {
-        if (starting) return;
-        starting = true;
+      async function tryPlay(fromButton = false) {
+        if (isPlayingAttempt) return false;
+        isPlayingAttempt = true;
         try {
+          if (audio.readyState === 0) audio.load();
           audio.muted = false;
           await audio.play();
-          unlocked = true;
+          userMuted = false;
+          gestureUnlocked = true;
           removeUnlockListeners();
-        } catch (_) {
-        } finally {
-          starting = false;
           syncLabel();
+          return true;
+        } catch (_) {
+          if (fromButton) {
+            showToast("แตะปุ่มเปิดเพลงอีกครั้งเพื่อเริ่มเสียง");
+          }
+          syncLabel();
+          return false;
+        } finally {
+          isPlayingAttempt = false;
         }
       }
 
-      function handleFirstInteraction(e) {
-        if (e.target === btn || unlocked || !audio.paused) return;
-        startPlayback();
+      function onFirstTouch(e) {
+        if (userMuted || gestureUnlocked || !audio.paused) return;
+        if (e.target === btn || btn.contains(e.target)) return;
+        tryPlay(false);
       }
 
-      audio.addEventListener("play", () => { unlocked = true; removeUnlockListeners(); syncLabel(); });
-      audio.addEventListener("pause", syncLabel);
-      audio.addEventListener("error", () => { btn.textContent = "🔇 เพลงไม่พร้อม"; });
-
-      btn.addEventListener("click", (e) => {
+      btn.addEventListener("click", async (e) => {
+        e.preventDefault();
         e.stopPropagation();
-        if (!audio.paused) { audio.pause(); syncLabel(); return; }
-        startPlayback();
+        if (!audio.paused) {
+          audio.pause();
+          userMuted = true;
+          syncLabel();
+          return;
+        }
+        userMuted = false;
+        await tryPlay(true);
       });
 
-      window.addEventListener("touchstart", handleFirstInteraction, { capture: true, passive: true });
-      window.addEventListener("pointerdown", handleFirstInteraction, { capture: true, passive: true });
-      window.addEventListener("click", handleFirstInteraction, { capture: true, passive: true });
+      document.addEventListener("pointerdown", onFirstTouch, { capture: true, passive: true });
+      document.addEventListener("touchend", onFirstTouch, { capture: true, passive: true });
+      document.addEventListener("click", onFirstTouch, { capture: true, passive: true });
+
+      audio.addEventListener("play", () => {
+        userMuted = false;
+        gestureUnlocked = true;
+        removeUnlockListeners();
+        syncLabel();
+      });
+      audio.addEventListener("pause", syncLabel);
+      audio.addEventListener("error", () => {
+        btn.textContent = "🔇 เพลงไม่พร้อม";
+      });
+
       syncLabel();
     })();
 
